@@ -30,6 +30,7 @@ enum BounceReason: string
     /**
      * Any other permanent (5xx) bounce that matches neither of the above,
      * and the default for attempts that were not bounces.
+     * If there are too many of these, we will need to review our smtp parser to improve classification accuracy.
      */
     case UNKNOWN = 'unknown';
 }

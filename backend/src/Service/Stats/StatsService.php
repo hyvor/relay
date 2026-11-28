@@ -67,15 +67,16 @@ class StatsService
         $nextDate = new \DateTimeImmutable($date)->modify('+1 day')->format('Y-m-d');
 
         $this->em->getConnection()->transactional(function (Connection $connection) use ($date, $nextDate) {
-            // The flag is cleared first. If a late event flags the day again while this runs,
-            // the flag stays, and the day is re-counted once more by the next run.
+            // delete flag, so others can flag again while this is running
             $connection->executeStatement(
                 'DELETE FROM stats_outdated_dates WHERE stat_date = :date',
                 ['date' => $date]
             );
 
+            // recipient-level
             $this->rebuildProjectStats($connection, $date, $nextDate);
 
+            // attempt-level
             $this->createAttemptsTable($connection, $date, $nextDate);
             $this->rebuildIpStats($connection, $date, $nextDate);
             $this->rebuildIpProjectStats($connection, $date, $nextDate);
@@ -88,10 +89,10 @@ class StatsService
     /**
      * stats_project: send_recipients by status. The day is the day the recipient was added.
      *
-     * - each recipient is counted in exactly one status (accepted does not include complained)
+     * - each recipient is counted in one status
      * - bounces are split by send_recipients.bounce_reason
      * - rates are based on send_recipients (complained_rate is based on accepted + complained,
-     *   as the server accepted a complained recipient before the complaint)
+     *   so that bounced recipients don't reduce the complained rate)
      */
     private function rebuildProjectStats(Connection $connection, string $date, string $nextDate): void
     {
@@ -142,13 +143,8 @@ class StatsService
     }
 
     /**
-     * Attempts (send_attempt_recipients) of the day, pre-aggregated to the finest grain every attempt
-     * stat needs: (project, ip, domain, recipient status, bounce reason), with the number of attempts
-     * in `cnt`. A recipient attempted multiple times is counted once per attempt. The bounce reason
-     * is only set for bounced attempts.
-     *
-     * This keeps the table small (it does not grow with the email volume), so the stats below
-     * SUM(cnt) over thousands of rows instead of re-scanning millions.
+     * Attempts (send_attempt_recipients) of the day, pre-aggregated grouped by (project, ip, domain, attempt status, bounce reason), 
+     * with the number of attempts in `cnt`.
      */
     private function createAttemptsTable(Connection $connection, string $date, string $nextDate): void
     {
@@ -183,7 +179,6 @@ class StatsService
 
     /**
      * stats_ip: attempts by status. The day is the day of the attempt.
-     * Sends and send_recipients are informational (by the day of the send).
      */
     private function rebuildIpStats(Connection $connection, string $date, string $nextDate): void
     {

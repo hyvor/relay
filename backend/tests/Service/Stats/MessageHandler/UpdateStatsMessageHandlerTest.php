@@ -108,6 +108,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
 
         // deferred first, then accepted on a later day: counted once, as accepted
         $retried = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::ACCEPTED]);
+        // attempts don't matter
         $this->attempt($send, $retried, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::DEFERRED);
         $this->attempt($send, $retried, $ipAddress, 'example.com', $date->modify('+1 day'), SendAttemptRecipientStatus::ACCEPTED);
 
@@ -123,12 +124,14 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
             $this->attempt($send, $bounced, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::BOUNCED, $reason);
         }
 
-        foreach ([
-            SendRecipientStatus::QUEUED,
-            SendRecipientStatus::DEFERRED,
-            SendRecipientStatus::FAILED,
-            SendRecipientStatus::SUPPRESSED,
-        ] as $status) {
+        foreach (
+            [
+                SendRecipientStatus::QUEUED,
+                SendRecipientStatus::DEFERRED,
+                SendRecipientStatus::FAILED,
+                SendRecipientStatus::SUPPRESSED,
+            ] as $status
+        ) {
             SendRecipientFactory::createOne(['send' => $send, 'status' => $status]);
         }
 
