@@ -24,12 +24,17 @@ class LicenseService
         }
 
         $license = $this->billing->license($organizationId);
+        $this->setLicense($organizationId, $license);
 
+        return $license;
+    }
+
+    public function setLicense(int $organizationId, ResolvedLicense $license): void
+    {
+        $item = $this->cache->getItem($this->getLicenseCacheKey($organizationId));
         $item->set($license);
         $item->expiresAfter(3600);
         $this->cache->save($item);
-
-        return $license;
     }
 
     public function clearLicenseCache(int $organizationId): void

@@ -12,10 +12,10 @@ use App\Api\Console\Object\SendContentObject;
 use App\Api\Console\Object\SendObject;
 use App\Entity\Project;
 use App\Entity\Send;
-use App\Entity\Type\ProjectSendType;
 use App\Entity\Type\SendRecipientStatus;
 use App\Service\Domain\DomainService;
-use App\Service\Queue\QueueService;
+use App\Service\Queue\Exception\NoQueuesFoundException;
+use App\Service\Queue\ProjectQueueResolver;
 use App\Service\Send\EmailAddressFormat;
 use App\Service\Send\Event\SendValidatingEvent;
 use App\Service\Send\Exception\EmailTooLargeException;
@@ -50,7 +50,7 @@ class SendsController extends AbstractController
         private SendAttemptService $sendAttemptService,
         private SendFeedbackService $sendFeedbackService,
         private DomainService $domainService,
-        private QueueService $queueService,
+        private ProjectQueueResolver $projectQueueResolver,
         private EventDispatcherInterface $ed,
     ) {}
 
@@ -114,10 +114,13 @@ class SendsController extends AbstractController
             throw new BadRequestException($validatingEvent->error);
         }
 
-        $queue = $project->getSendType() === ProjectSendType::TRANSACTIONAL ?
-            $this->queueService->getTransactionalQueue() :
-            $this->queueService->getDistributionalQueue();
-        assert($queue !== null, 'Transactional or Distributional should be set');
+        try {
+            $queue = $this->projectQueueResolver->resolve($project);
+        } catch (NoQueuesFoundException) {
+            throw new BadRequestException(
+                'No queues are available to send this email. Please contact support.'
+            );
+        }
 
         try {
             $attachments = $sendEmailInput->getAttachments();
