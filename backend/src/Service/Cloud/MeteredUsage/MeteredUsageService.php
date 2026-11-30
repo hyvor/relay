@@ -2,7 +2,6 @@
 
 namespace App\Service\Cloud\MeteredUsage;
 
-use App\Service\App\MessageTransport;
 use Doctrine\ORM\EntityManagerInterface;
 use Hyvor\Internal\Billing\BillingInterface;
 
@@ -64,7 +63,6 @@ class MeteredUsageService
                 $day,
                 force: $force,
                 async: true,
-                transport: MessageTransport::CLOUD,
             );
         }
 

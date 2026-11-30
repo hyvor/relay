@@ -9,7 +9,7 @@ use Symfony\Component\Messenger\Attribute\AsMessage;
  * Reports the metered usage of all organizations for every day
  * since the last reported day, up to yesterday
  */
-#[AsMessage(MessageTransport::CLOUD)]
+#[AsMessage(MessageTransport::ASYNC)]
 readonly class ReportMeteredUsageMessage
 {
 }

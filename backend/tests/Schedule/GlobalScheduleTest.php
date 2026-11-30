@@ -11,6 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Lock\LockFactory;
 use Hyvor\Internal\Bundle\Testing\Scheduler\SchedulerTestingTrait;
 use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 #[CoversClass(DefaultSchedule::class)]
 class GlobalScheduleTest extends TestCase
@@ -22,7 +23,9 @@ class GlobalScheduleTest extends TestCase
     public function test_global_schedule(): void
     {
         $schedule = new DefaultSchedule(
-            $this->createStub(LockFactory::class), $this->createStub(CacheInterface::class)
+            $this->createStub(LockFactory::class),
+            $this->createStub(CacheInterface::class),
+            $this->createStub(EventDispatcherInterface::class),
         );
         $s = $schedule->getSchedule();
         $messages = $s->getRecurringMessages();

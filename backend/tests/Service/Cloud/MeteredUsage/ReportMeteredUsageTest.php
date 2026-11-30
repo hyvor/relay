@@ -93,7 +93,7 @@ class ReportMeteredUsageTest extends KernelTestCase
         $recorded = [];
         foreach ($this->getService(BillingFake::class)->recordedUsage as $usage) {
             $this->assertTrue($usage['async']);
-            $this->assertSame(MessageTransport::CLOUD, $usage['transport']);
+            $this->assertSame(MessageTransport::ASYNC, $usage['transport']);
             $recorded[$usage['usageDate']->format('Y-m-d')][$usage['organizationId']] = $usage;
         }
         ksort($recorded);
@@ -102,7 +102,7 @@ class ReportMeteredUsageTest extends KernelTestCase
 
     private function runHandler(): void
     {
-        $transport = $this->transport('scheduler_cloud');
+        $transport = $this->transport('async');
         $transport->send(new ReportMeteredUsageMessage());
         $transport->throwExceptions()->process();
     }
