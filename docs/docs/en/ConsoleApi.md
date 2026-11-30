@@ -721,11 +721,26 @@ Endpoints:
 	resolved_mx_hosts: string[];
 	responded_mx_host: string | null;
 	smtp_conversations: Record<string, any>;
-	recipient_ids = number[];
+	recipients: SendAttemptRecipient[];
 	duration_ms: number;
 	error: string | null;
         }
     
+```
+
+<h3 id="send-attempt-recipient-object">SendAttemptRecipient Object</h3>
+
+```ts
+interface SendAttemptRecipient {
+	id: number;
+	created_at: number;
+	recipient_id: number;
+	status: 'accepted' | 'deferred' | 'bounced' | 'failed';
+	smtp_code: number;
+	smtp_enhanced_code: string | null;
+	smtp_message: string;
+	is_suppressed: boolean;
+}
 ```
 
 <h3 id="send-feedback-object">SendFeedback Object</h3>
@@ -735,7 +750,7 @@ interface SendFeedback {
 	id: number;
 	created_at: number;
 	type: 'bounce' | 'complaint';
-	recipient_id: number | null; // null when the provider redacted the recipient
+	recipient_id: number;
 	debug_incoming_email_id: number;
 	bounce_reason: 'recipient' | 'infrastructure' | 'unknown' | null;
 }

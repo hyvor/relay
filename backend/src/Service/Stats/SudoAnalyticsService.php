@@ -9,9 +9,7 @@ class SudoAnalyticsService
 {
     use ClockAwareTrait;
 
-    public function __construct(private EntityManagerInterface $em)
-    {
-    }
+    public function __construct(private EntityManagerInterface $em) {}
 
     /**
      * @return array<string, int|float>
@@ -26,7 +24,7 @@ class SudoAnalyticsService
             SELECT
                 COUNT(DISTINCT project_id) AS project_count,
                 COALESCE(SUM(send_recipients), 0) AS total_send_recipients,
-                                COALESCE(SUM(accepted), 0) AS total_accepted,
+                COALESCE(SUM(accepted), 0) AS total_accepted,
                 COALESCE(SUM(bounced_recipient + bounced_infrastructure + bounced_unknown), 0) AS total_bounced,
                 COALESCE(SUM(complained), 0) AS total_complained
             FROM stats_recipient
@@ -39,7 +37,7 @@ class SudoAnalyticsService
         $globalStats = $result->fetchAssociative();
 
         $totalRecipients = (int) $globalStats['total_send_recipients'];
-        $totalAccepted = (int) $globalStats['total_accepted'];
+        $totalAccepted = (int) $globalStats['total_accepted'] + (int) $globalStats['total_complained'];
         $totalBounced = (int) $globalStats['total_bounced'];
         $totalComplained = (int) $globalStats['total_complained'];
 

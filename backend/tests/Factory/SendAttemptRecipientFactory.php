@@ -37,7 +37,7 @@ final class SendAttemptRecipientFactory extends PersistentObjectFactory
             'smtp_message' => self::faker()->sentence(),
             'status' => SendAttemptRecipientStatus::ACCEPTED,
             'is_suppressed' => false,
-            'bounced_reason' => BounceReason::UNKNOWN,
+            'bounce_reason' => BounceReason::UNKNOWN,
         ];
     }
 }

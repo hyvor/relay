@@ -45,7 +45,7 @@ class SendAttemptRecipient
     private bool $is_suppressed;
 
     #[ORM\Column(type: "string", enumType: BounceReason::class, name: "bounce_reason")]
-    private BounceReason $bounced_reason = BounceReason::UNKNOWN;
+    private BounceReason $bounce_reason = BounceReason::UNKNOWN;
 
     public function __construct()
     {
@@ -163,14 +163,14 @@ class SendAttemptRecipient
         return $this;
     }
 
-    public function getBouncedReason(): BounceReason
+    public function getBounceReason(): BounceReason
     {
-        return $this->bounced_reason;
+        return $this->bounce_reason;
     }
 
-    public function setBouncedReason(BounceReason $bounced_reason): static
+    public function setBounceReason(BounceReason $bounce_reason): static
     {
-        $this->bounced_reason = $bounced_reason;
+        $this->bounce_reason = $bounce_reason;
         return $this;
     }
 }

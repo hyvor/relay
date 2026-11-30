@@ -61,7 +61,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
             ]),
             'send_recipient_id' => $recipient->getId(),
             'status' => $status,
-            'bounced_reason' => $bounceReason ?? BounceReason::UNKNOWN,
+            'bounce_reason' => $bounceReason ?? BounceReason::UNKNOWN,
             'created_at' => $date,
         ]);
     }

@@ -50,7 +50,7 @@ class SendAttemptService
                 $attemptRecipient
             );
 
-            if ($attemptRecipient->getBouncedReason() === BounceReason::RECIPIENT) {
+            if ($attemptRecipient->getBounceReason() === BounceReason::RECIPIENT) {
                 $description = $attemptRecipient->getSmtpMessage();
                 $code = $attemptRecipient->getSmtpCode();
                 $enhancedCode = $attemptRecipient->getSmtpEnhancedCode();
@@ -69,7 +69,7 @@ class SendAttemptService
                 $this->em->flush();
             }
 
-            if ($attemptRecipient->getBouncedReason() === BounceReason::INFRASTRUCTURE) {
+            if ($attemptRecipient->getBounceReason() === BounceReason::INFRASTRUCTURE) {
                 $this->infrastructureBounceService->createInfrastructureBounce(
                     $attemptRecipient->getSendRecipientId(),
                     $attemptRecipient->getSmtpCode(),
