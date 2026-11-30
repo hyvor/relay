@@ -52,14 +52,6 @@ class KycService
         return self::PLANS;
     }
 
-    /**
-     * @return string[]
-     */
-    public static function plans(): array
-    {
-        return self::PLANS;
-    }
-
     public function getCurrentByOrganizationId(int $organizationId): ?Kyc
     {
         return $this->getPendingByOrganizationId($organizationId)
