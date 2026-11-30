@@ -150,8 +150,8 @@ func (f *TestFactory) Queue() (int, error) {
 
 	var queueId int
 	err := f.conn.QueryRow(`
-		INSERT INTO queues (created_at, updated_at, name)
-		VALUES ($1, $2, $3)
+		INSERT INTO queues (created_at, updated_at, type, name)
+		VALUES ($1, $2, 'transactional', $3)
 		RETURNING id
 	`, now, now, name).Scan(&queueId)
 
@@ -289,6 +289,7 @@ type FactorySendAttemptRecipientResult struct {
 	SmtpCode         int
 	SmtpEnhancedCode string
 	SmtpMessage      string
+	BounceReason     sql.NullString
 }
 
 func (f *TestFactory) GetSendAttemptById(id int) (*FactorySendAttempt, error) {
@@ -320,7 +321,7 @@ func (f *TestFactory) GetSendAttemptById(id int) (*FactorySendAttempt, error) {
 	var recipientResults []*FactorySendAttemptRecipientResult
 	rows, err := f.conn.Query(`
 		SELECT 
-			id, send_recipient_id, recipient_status, smtp_code, smtp_enhanced_code, smtp_message
+			id, send_recipient_id, status, smtp_code, smtp_enhanced_code, smtp_message, bounce_reason
 		FROM send_attempt_recipients WHERE send_attempt_id = $1
 	`, id)
 
@@ -338,6 +339,7 @@ func (f *TestFactory) GetSendAttemptById(id int) (*FactorySendAttempt, error) {
 			&result.SmtpCode,
 			&result.SmtpEnhancedCode,
 			&result.SmtpMessage,
+			&result.BounceReason,
 		); err != nil {
 			return nil, err
 		}

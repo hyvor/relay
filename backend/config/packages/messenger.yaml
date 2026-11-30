@@ -1,7 +1,10 @@
 framework:
   messenger:
     transports:
-      async: 'doctrine://default?auto_setup=1'
+      async:
+        dsn: 'doctrine://default?auto_setup=1'
+        failure_transport: async_failed
+      async_failed: 'doctrine://default?auto_setup=1&queue_name=async_failed'
       sync: 'sync://'
 
 when@test:
@@ -9,7 +12,7 @@ when@test:
     messenger:
       transports:
         async: 'test://'
+        async_failed: 'test://'
         sync: 'test://'
         scheduler_default: 'test://'
         scheduler_server: 'test://'
-

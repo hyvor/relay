@@ -4,6 +4,7 @@ import type { Send, SendContent, SendRecipientStatus } from '../console/types';
 import type {
 	IpAddress,
 	Queue,
+	QueueType,
 	Server,
 	SudoInitResponse,
 	HealthCheckResults,
@@ -23,7 +24,8 @@ import type {
 	KycStatus,
 	KycSortBy,
 	WarmupSchedule,
-	WarmupStatus
+	WarmupStatus,
+	SudoStats
 } from './sudoTypes';
 
 export function initSudo() {
@@ -61,6 +63,19 @@ export function getIpAddresses() {
 export function getQueues() {
 	return sudoApi.get<Queue[]>({
 		endpoint: '/queues'
+	});
+}
+
+export function createQueue(data: { type: QueueType; name: string }) {
+	return sudoApi.post<Queue>({
+		endpoint: '/queues',
+		data
+	});
+}
+
+export function deleteQueue(queueId: number) {
+	return sudoApi.delete({
+		endpoint: `/queues/${queueId}`
 	});
 }
 
@@ -316,5 +331,16 @@ export function updateWarmupSchedule(
 export function deleteWarmupSchedule(scheduleId: number) {
 	return sudoApi.delete({
 		endpoint: `/warmup-schedules/${scheduleId}`
+	});
+}
+
+export function getSudoStats(
+	period: '1y' | '30d' | '7d' | 'today' | 'custom' = 'today',
+	from?: string,
+	to?: string
+) {
+	return sudoApi.get<SudoStats>({
+		endpoint: '/stats',
+		data: period === 'custom' ? { period, from, to } : { period }
 	});
 }

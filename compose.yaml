@@ -12,6 +12,7 @@ services:
       - ./frontend/package-lock.json:/app/frontend/package-lock.json
       - ./frontend/tsconfig.json:/app/frontend/tsconfig.json
       - ./frontend/svelte.config.js:/app/frontend/svelte.config.js
+      - ./docs:/app/docs
     labels:
       traefik.enable: true
       traefik.http.routers.hyvor-relay-frontend.rule: Host(`relay.hyvor.localhost`)
@@ -56,7 +57,9 @@ services:
       - relay_media:/app/media
     environment:
       GO_SYMFONY_URL: http://hyvor-relay-backend
+      LOCAL_HTTP_ADDR: ":8085"
       # OUTGOING_SMTP_PORT: ":587"
+      DEV_DNS_OVERRIDES: simulator.net=10.10.0.87
     ports:
       - "11025:25"
       - "11587:587"
@@ -75,7 +78,8 @@ services:
     environment:
       - DOMAIN=simulator.net
     networks:
-      - hyvor-network
+      hyvor-network:
+        ipv4_address: 10.10.0.87
 
 networks:
   hyvor-network:

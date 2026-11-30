@@ -7,12 +7,14 @@ use App\Api\Sudo\Object\InstanceObject;
 use App\Service\Blacklist\IpBlacklist;
 use App\Service\Blacklist\IpBlacklists;
 use App\Service\Instance\InstanceService;
+use App\Service\Stats\StatsThresholds;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\IpAddressFactory;
 use App\Tests\Factory\ServerFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(SudoController::class)]
+#[CoversClass(StatsThresholds::class)]
 #[CoversClass(IpBlacklists::class)]
 #[CoversClass(IpBlacklist::class)]
 #[CoversClass(InstanceObject::class)]
@@ -29,6 +31,9 @@ class SudoInitTest extends WebTestCase
         $this->assertArrayHasKey('instance', $json);
         $this->assertArrayHasKey('servers', $json);
         $this->assertArrayHasKey('ip_addresses', $json);
+
+        $this->assertIsArray($json['config']);
+        $this->assertSame(StatsThresholds::toArray(), $json['config']['stats_thresholds']);
     }
 
     public function test_inits_sudo_with_servers_and_ip_addresses(): void

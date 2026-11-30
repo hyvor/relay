@@ -3,12 +3,14 @@
 namespace App\Schedule;
 
 use App\Entity\Type\DomainStatus;
+use App\Schedule\Event\DefaultScheduleEvent;
 use App\Service\Domain\Message\PurgeStalePendingSuspendedDomainsMessage;
 use App\Service\Domain\Message\ReverifyDomainsMessage;
 use App\Service\Idempotency\Message\ClearExpiredIdempotencyRecordsMessage;
 use App\Service\InfrastructureBounce\Message\ClearOldInfrastructureBouncesMessage;
 use App\Service\Management\Message\RunHealthChecksMessage;
 use App\Service\Send\Message\ClearExpiredSendsMessage;
+use App\Service\Stats\Message\UpdateStatsMessage;
 use App\Service\Tls\Message\CheckMailCertificateValidityMessage;
 use App\Service\Ip\Message\ResetIpWarmupMessage;
 use App\Service\Webhook\Message\ClearOldWebhookDeliveriesMessage;
@@ -18,6 +20,7 @@ use Symfony\Component\Scheduler\RecurringMessage;
 use Symfony\Component\Scheduler\Schedule as SymfonySchedule;
 use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Symfony\Contracts\Cache\CacheInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Schedule for global tasks
@@ -30,12 +33,13 @@ class DefaultSchedule implements ScheduleProviderInterface
     public function __construct(
         private LockFactory $lockFactory,
         private CacheInterface $cache,
+        private EventDispatcherInterface $eventDispatcher,
     ) {
     }
 
     public function getSchedule(): SymfonySchedule
     {
-        return new SymfonySchedule()
+        $schedule = new SymfonySchedule()
             // infra
             ->add(RecurringMessage::every('1 hour', new RunHealthChecksMessage))
 
@@ -75,6 +79,13 @@ class DefaultSchedule implements ScheduleProviderInterface
             // ip warmup daily reset
             ->add(RecurringMessage::cron('0 0 * * *', new ResetIpWarmupMessage))
 
+            // stats rollup
+            ->add(RecurringMessage::every('10 minutes', new UpdateStatsMessage));
+
+        // for additional messages (ex: cloud-only tasks)
+        $this->eventDispatcher->dispatch(new DefaultScheduleEvent($schedule));
+
+        return $schedule
             // global lock
             ->lock($this->lockFactory->createLock('global-schedule', 20))
 
