@@ -9,8 +9,6 @@ class SudoAnalyticsService
 {
     use ClockAwareTrait;
 
-    private const int TOP_LIMIT = 10;
-
     public function __construct(private EntityManagerInterface $em)
     {
     }
@@ -35,6 +33,7 @@ class SudoAnalyticsService
         $previousStart = $start->modify("-$days days");
         $previousEnd = $start->modify('-1 day');
 
+        /** @var array{projects: int, send_recipients: int, rates: array<string, float>} $totals */
         $totals = $this->getTotals($start->format('Y-m-d'), $end->format('Y-m-d'));
         $previous = $this->getTotals($previousStart->format('Y-m-d'), $previousEnd->format('Y-m-d'));
 
@@ -53,7 +52,6 @@ class SudoAnalyticsService
             'daily' => $this->getDaily($days < 7 ? $end->modify('-6 days') : $start, $end),
             'ips' => $this->getIps($start->format('Y-m-d'), $end->format('Y-m-d')),
             'projects' => $this->getProjects($start->format('Y-m-d'), $end->format('Y-m-d')),
-            'domains' => $this->getDomains($start->format('Y-m-d'), $end->format('Y-m-d')),
         ];
     }
 
@@ -77,7 +75,7 @@ class SudoAnalyticsService
                 COALESCE(SUM(complained), 0) AS complained,
                 COALESCE(SUM(suppressed), 0) AS suppressed,
                 COALESCE(SUM(failed), 0) AS failed
-            FROM stats_project
+            FROM stats_recipient
             WHERE stat_date BETWEEN :from AND :to
             SQL,
             ['from' => $from, 'to' => $to]
@@ -93,7 +91,7 @@ class SudoAnalyticsService
     /**
      * Project stats count send recipients by their current status: rates are based on send_recipients,
      * and an accepted count does not include complained recipients.
-     * IP and domain stats count attempts: rates are based on attempted, and accepted includes complained.
+     * IP stats count attempts: rates are based on attempted, and accepted includes complained.
      *
      * @param array<string, int> $c
      * @return array<string, float>
@@ -139,7 +137,7 @@ class SudoAnalyticsService
                 SUM(complained) AS complained,
                 SUM(suppressed) AS suppressed,
                 SUM(failed) AS failed
-            FROM stats_project
+            FROM stats_recipient
             WHERE stat_date BETWEEN :from AND :to
             GROUP BY stat_date
             SQL,
@@ -190,22 +188,18 @@ class SudoAnalyticsService
                 i.ip_address AS ip,
                 srv.hostname AS server,
                 i.is_ptr_forward_valid AND i.is_ptr_reverse_valid AS ptr_valid,
-                COALESCE(SUM(s.send_recipients), 0) AS send_recipients,
-                COALESCE(SUM(s.send_attempts), 0) AS send_attempts,
                 COALESCE(SUM(s.attempted), 0) AS attempted,
                 COALESCE(SUM(s.accepted), 0) AS accepted,
                 COALESCE(SUM(s.deferred), 0) AS deferred,
                 COALESCE(SUM(s.bounced_recipient), 0) AS bounced_recipient,
                 COALESCE(SUM(s.bounced_infrastructure), 0) AS bounced_infrastructure,
                 COALESCE(SUM(s.bounced_unknown), 0) AS bounced_unknown,
-                COALESCE(SUM(s.complained), 0) AS complained,
-                COALESCE(SUM(s.suppressed), 0) AS suppressed,
                 COALESCE(SUM(s.failed), 0) AS failed
             FROM ip_addresses i
             JOIN servers srv ON srv.id = i.server_id
-            LEFT JOIN stats_ip s ON s.ip_address_id = i.id AND s.stat_date BETWEEN :from AND :to
+            LEFT JOIN stats_attempt s ON s.ip_address_id = i.id AND s.stat_date BETWEEN :from AND :to
             GROUP BY i.id, srv.hostname
-            ORDER BY send_recipients DESC, i.id
+            ORDER BY attempted DESC, i.id
             SQL,
             ['from' => $from, 'to' => $to]
         )->fetchAllAssociative();
@@ -243,7 +237,7 @@ class SudoAnalyticsService
                 SUM(s.complained) AS complained,
                 SUM(s.suppressed) AS suppressed,
                 SUM(s.failed) AS failed
-            FROM stats_project s
+            FROM stats_recipient s
             JOIN projects p ON p.id = s.project_id
             WHERE s.stat_date BETWEEN :from AND :to
             GROUP BY p.id, p.name
@@ -265,48 +259,13 @@ class SudoAnalyticsService
     }
 
     /**
-     * @return list<array<string, mixed>>
-     */
-    private function getDomains(string $from, string $to): array
-    {
-        $limit = self::TOP_LIMIT;
-        /** @var list<array<string, int|string|null>> $rows */
-        $rows = $this->em->getConnection()->executeQuery(
-            <<<SQL
-            SELECT
-                recipient_domain AS domain,
-                SUM(sent) AS attempted,
-                SUM(accepted) AS accepted,
-                SUM(bounced_recipient) AS bounced_recipient,
-                SUM(bounced_infrastructure) AS bounced_infrastructure,
-                SUM(bounced_unknown) AS bounced_unknown,
-                SUM(complained) AS complained
-            FROM stats_delivery_domain
-            WHERE project_id IS NULL AND ip_address_id IS NULL
-            AND stat_date BETWEEN :from AND :to
-            GROUP BY recipient_domain
-            ORDER BY SUM(sent) DESC
-            LIMIT $limit
-            SQL,
-            ['from' => $from, 'to' => $to]
-        )->fetchAllAssociative();
-
-        return array_map(function (array $row): array {
-            $domain = (string) $row['domain'];
-            unset($row['domain']);
-
-            return ['domain' => $domain] + $this->withDerived($row, byAttempts: true);
-        }, $rows);
-    }
-
-    /**
      * @param array<string, int|string|null> $row
      * @return array<string, mixed>
      */
     private function withDerived(array $row, bool $byAttempts = false): array
     {
         $counts = array_map(fn ($v) => (int) $v, $row);
-        $counts += ['deferred' => 0, 'suppressed' => 0, 'failed' => 0, 'send_recipients' => 0];
+        $counts += ['deferred' => 0, 'complained' => 0, 'suppressed' => 0, 'failed' => 0, 'send_recipients' => 0];
         $counts['bounced'] = $counts['bounced_recipient'] + $counts['bounced_infrastructure'] + $counts['bounced_unknown'];
 
         return $counts + ['rates' => $this->rates($counts, $byAttempts)];

@@ -25,7 +25,7 @@
 			customFrom <= customTo &&
 			(new Date(customTo).getTime() - new Date(customFrom).getTime()) / 86400000 < 366
 	);
-	let tab: 'overview' | 'ips' | 'projects' | 'domains' = $state('overview');
+	let tab: 'overview' | 'ips' | 'projects' = $state('overview');
 	let chartMode: 'volume' | 'rates' = $state('volume');
 
 	onMount(load);
@@ -226,9 +226,6 @@
 			<TabNavItem name="projects" active={tab === 'projects'} onclick={() => (tab = 'projects')}>
 				Projects
 			</TabNavItem>
-			<TabNavItem name="domains" active={tab === 'domains'} onclick={() => (tab = 'domains')}>
-				Recipient Domains
-			</TabNavItem>
 		</TabNav>
 	</div>
 
@@ -353,7 +350,6 @@
 									<th class="r">Deferred</th>
 									<th class="r">Bounce</th>
 									<th class="r">Infra</th>
-									<th class="r">Complaint</th>
 									<th>PTR</th>
 								</tr>
 							</thead>
@@ -367,11 +363,10 @@
 										<td class="r {deferLevel(ip.rates.deferred)}">{pct(ip.rates.deferred, 1)}</td>
 										<td class="r {bounceLevel(ip.rates.bounce)}">{pct(ip.rates.bounce)}</td>
 										<td class="r {infraLevel(ip.rates.bounce_infrastructure)}">{pct(ip.rates.bounce_infrastructure)}</td>
-										<td class="r {complaintLevel(ip.rates.complaint)}">{pct(ip.rates.complaint)}</td>
 										<td class={ip.ptr_valid ? 'ok-text' : 'bad'}>{ip.ptr_valid ? 'valid' : 'invalid'}</td>
 									</tr>
 								{:else}
-									<tr><td colspan="9" class="empty">No IP addresses</td></tr>
+									<tr><td colspan="8" class="empty">No IP addresses</td></tr>
 								{/each}
 							</tbody>
 						</table>
@@ -406,40 +401,6 @@
 									</tr>
 								{:else}
 									<tr><td colspan="6" class="empty">No sends in this period</td></tr>
-								{/each}
-							</tbody>
-						</table>
-					</div>
-				</section>
-			{:else}
-				<section class="section s-domains">
-					<div class="section-title">
-						Recipient domains <span class="muted">(top 10, {periodLabel(period)})</span>
-					</div>
-					<div class="section-body table-wrap">
-						<table>
-							<thead>
-								<tr>
-									<th>Domain</th>
-									<th class="r">Attempted</th>
-									<th class="r">Delivered</th>
-									<th class="r">Bounce</th>
-									<th class="r">Infra</th>
-									<th class="r">Complaint</th>
-								</tr>
-							</thead>
-							<tbody>
-								{#each stats.domains as d}
-									<tr>
-										<td>{d.domain}</td>
-										<td class="r">{num(d.attempted)}</td>
-										<td class="r">{pct(d.rates.accepted, 1)}</td>
-										<td class="r {bounceLevel(d.rates.bounce)}">{pct(d.rates.bounce)}</td>
-										<td class="r {infraLevel(d.rates.bounce_infrastructure)}">{pct(d.rates.bounce_infrastructure)}</td>
-										<td class="r {complaintLevel(d.rates.complaint)}">{pct(d.rates.complaint)}</td>
-									</tr>
-								{:else}
-									<tr><td colspan="6" class="empty">No data</td></tr>
 								{/each}
 							</tbody>
 						</table>

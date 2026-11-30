@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\HttpKernel\KernelInterface;
 
 /**
- * Seeds the stats rollup tables (stats_project, stats_ip, stats_ip_project, stats_delivery_domain)
+ * Seeds the stats rollup tables (stats_recipient, stats_attempt)
  * with realistic data for existing projects and IPs.
  *
  * @codeCoverageIgnore
@@ -23,21 +23,6 @@ use Symfony\Component\HttpKernel\KernelInterface;
 )]
 class DevSeedStatsCommand extends Command
 {
-    /**
-     * [domain, share of traffic, bounce multiplier, defer multiplier]
-     */
-    private const array DOMAINS = [
-        ['gmail.com', 0.38, 0.8, 1.2],
-        ['outlook.com', 0.14, 1.0, 1.5],
-        ['yahoo.com', 0.10, 1.2, 2.0],
-        ['icloud.com', 0.07, 0.9, 0.8],
-        ['hotmail.com', 0.06, 1.3, 1.4],
-        ['proton.me', 0.03, 0.7, 0.6],
-        ['aol.com', 0.02, 1.6, 1.8],
-        ['example.org', 0.12, 2.0, 0.5],
-        ['acme.io', 0.08, 1.1, 0.7],
-    ];
-
     /**
      * Project health profiles:
      * [volume, recipient bounce, infra bounce, unknown bounce, defer, complaint (of accepted), suppressed, failed]
@@ -72,18 +57,20 @@ class DevSeedStatsCommand extends Command
             return Command::FAILURE;
         }
 
-        $days = max(1, (int) $input->getOption('days'));
+        /** @var numeric-string|int $daysOption */
+        $daysOption = $input->getOption('days');
+        $days = max(1, (int) $daysOption);
         mt_srand(42); // deterministic
 
         /** @var int[] $ipIds */
-        $ipIds = array_map('intval', $this->connection->fetchFirstColumn('SELECT id FROM ip_addresses ORDER BY id'));
+        $ipIds = $this->connection->fetchFirstColumn('SELECT id FROM ip_addresses ORDER BY id');
         if (count($ipIds) === 0) {
             $output->writeln('<error>No IP addresses found. Run dev:seed first.</error>');
             return Command::FAILURE;
         }
 
         /** @var int[] $projectIds */
-        $projectIds = array_map('intval', $this->connection->fetchFirstColumn('SELECT id FROM projects ORDER BY id'));
+        $projectIds = $this->connection->fetchFirstColumn('SELECT id FROM projects ORDER BY id');
         $needed = 6;
         $created = 0;
         while (count($projectIds) < $needed) {
@@ -103,10 +90,8 @@ class DevSeedStatsCommand extends Command
         // one IP is "bad": infrastructure bounces and deferrals (e.g. blocklisted)
         $badIpId = count($ipIds) > 1 ? $ipIds[count($ipIds) - 1] : null;
 
-        $this->connection->executeStatement('DELETE FROM stats_delivery_domain');
-        $this->connection->executeStatement('DELETE FROM stats_ip_project');
-        $this->connection->executeStatement('DELETE FROM stats_ip');
-        $this->connection->executeStatement('DELETE FROM stats_project');
+        $this->connection->executeStatement('DELETE FROM stats_attempt');
+        $this->connection->executeStatement('DELETE FROM stats_recipient');
 
         $today = new \DateTimeImmutable('today');
         $rows = 0;
@@ -122,11 +107,6 @@ class DevSeedStatsCommand extends Command
                 $dayFactor = $trend * ($isWeekend ? 0.55 : 1.0);
                 // a bad incident 3 days ago on the bad IP
                 $incident = $d >= 1 && $d <= 3;
-
-                /** @var array<int, array<string, int>> $ipTotals */
-                $ipTotals = [];
-                /** @var array<string, array<string, int>> $domainTotals keyed "domain" (global) */
-                $domainGlobal = [];
 
                 foreach ($projects as $projectId => $p) {
                     [$volume, $bRecipient, $bInfra, $bUnknown, $defer, $complaint, $suppressed, $failed] = $p;
@@ -184,42 +164,13 @@ class DevSeedStatsCommand extends Command
                         );
                         $ipc['complained'] = $this->count($ipc['accepted'], $complaint);
 
-                        // ip x project
-                        $this->insertIpProject($ipId, $projectId, $dateStr, $ipc);
+                        // ip x project (attempts)
+                        $this->insertAttempt($ipId, $projectId, $dateStr, $ipc);
                         $rows++;
-
-                        // domains for this (project, ip)
-                        foreach (self::DOMAINS as [$domain, $share, $bMul, $dMul]) {
-                            $sent = $this->count($ipAttempted, $share * $this->jitter(0.2));
-                            if ($sent < 1) {
-                                continue;
-                            }
-                            $dc = $this->emptyCounts();
-                            $dc['sent'] = $sent;
-                            $dc['bounced_recipient'] = $this->count($sent, min(0.5, $bRecipient * $bMul));
-                            $dc['bounced_infrastructure'] = $this->count($sent, min(0.5, $infra * $dMul));
-                            $dc['bounced_unknown'] = $this->count($sent, $bUnknown);
-                            $dc['accepted'] = max(
-                                0,
-                                $sent - $dc['bounced_recipient'] - $dc['bounced_infrastructure']
-                                    - $dc['bounced_unknown']
-                            );
-                            $dc['complained'] = $this->count($dc['accepted'], $complaint * $bMul);
-                            $this->insertDomain($projectId, $ipId, $domain, $dateStr, $dc);
-                            $rows++;
-
-                            foreach (['sent', 'accepted', 'bounced_recipient', 'bounced_infrastructure', 'bounced_unknown', 'complained'] as $f) {
-                                $domainGlobal[$domain][$f] = ($domainGlobal[$domain][$f] ?? 0) + $dc[$f];
-                            }
-                        }
 
                         // project stats count recipients by status: accepted is calculated below
                         foreach (['deferred', 'bounced_recipient', 'bounced_infrastructure', 'bounced_unknown', 'failed', 'complained'] as $f) {
                             $project[$f] += $ipc[$f];
-                        }
-
-                        foreach ($ipc as $f => $v) {
-                            $ipTotals[$ipId][$f] = ($ipTotals[$ipId][$f] ?? 0) + $v;
                         }
                     }
 
@@ -232,17 +183,6 @@ class DevSeedStatsCommand extends Command
                     );
 
                     $this->insertProject($projectId, $dateStr, $project);
-                    $rows++;
-                }
-
-                foreach ($ipTotals as $ipId => $totals) {
-                    $this->insertIp($ipId, $dateStr, $totals);
-                    $rows++;
-                }
-
-                // global domain rollups (project_id and ip_address_id NULL)
-                foreach ($domainGlobal as $domain => $dc) {
-                    $this->insertDomain(null, null, $domain, $dateStr, $dc);
                     $rows++;
                 }
             }
@@ -288,7 +228,6 @@ class DevSeedStatsCommand extends Command
             'send_attempts' => 0,
             'attempted' => 0,
             'queued' => 0,
-            'sent' => 0,
             'accepted' => 0,
             'deferred' => 0,
             'bounced_recipient' => 0,
@@ -300,132 +239,29 @@ class DevSeedStatsCommand extends Command
         ];
     }
 
-    /**
-     * @param array<string, int> $c
-     * @param bool $byRecipients stats_project: rates are based on send_recipients, and complained_rate on
-     *                           accepted + complained. Otherwise rates are based on attempts.
-     * @return array<string, float|null>
-     */
-    private function rates(array $c, bool $full, bool $byRecipients = false): array
-    {
-        $att = $byRecipients ? $c['send_recipients'] : ($c['attempted'] ?: ($c['sent'] ?? 0));
-        $complaintBase = $byRecipients ? $c['accepted'] + $c['complained'] : $c['accepted'];
-        $r = fn(int $n, int $d, int $p) => $d > 0 ? round($n / $d, $p) : null;
-
-        $rates = [
-            'bounced_recipient_rate' => $r($c['bounced_recipient'], $att, 4),
-            'bounced_infrastructure_rate' => $r($c['bounced_infrastructure'], $att, 4),
-            'bounced_unknown_rate' => $r($c['bounced_unknown'], $att, 4),
-            'complained_rate' => $r($c['complained'], $complaintBase, 6),
-        ];
-
-        if ($full) {
-            $rates += [
-                'accepted_rate' => $r($c['accepted'], $att, 4),
-                'deferred_rate' => $r($c['deferred'], $att, 4),
-                'suppressed_rate' => $r($c['suppressed'], $c['send_recipients'], 4),
-                'failed_rate' => $r($c['failed'], $att, 4),
-            ];
-        }
-
-        return $rates;
-    }
-
-    /**
-     * @param array<string, int> $c
-     * @param array<string, int|float|string|null> $keys
-     * @param string[] $countFields
-     */
-    private function insert(string $table, array $keys, array $c, array $countFields, bool $fullRates, bool $bounceRates = true, bool $byRecipients = false): void
-    {
-        $data = $keys;
-        foreach ($countFields as $f) {
-            $data[$f] = $c[$f];
-        }
-        $rates = $this->rates($c, $fullRates, $byRecipients);
-        if (!$bounceRates) {
-            $rates = ['complained_rate' => $rates['complained_rate']];
-        }
-        $data += $rates;
-
-        $this->connection->insert($table, $data);
-    }
-
     /** @param array<string, int> $c */
     private function insertProject(int $projectId, string $date, array $c): void
     {
-        $this->insert(
-            'stats_project',
-            ['project_id' => $projectId, 'stat_date' => $date],
-            $c,
-            [
-                'sends',
-                'send_recipients',
-                'queued',
-                'accepted',
-                'deferred',
-                'bounced_recipient',
-                'bounced_infrastructure',
-                'bounced_unknown',
-                'complained',
-                'suppressed',
-                'failed'
-            ],
-            true,
-            true,
-            true,
-        );
+        $data = ['project_id' => $projectId, 'stat_date' => $date];
+        foreach ([
+            'sends', 'send_recipients', 'queued', 'accepted', 'deferred', 'bounced_recipient',
+            'bounced_infrastructure', 'bounced_unknown', 'complained', 'suppressed', 'failed',
+        ] as $f) {
+            $data[$f] = $c[$f];
+        }
+        $this->connection->insert('stats_recipient', $data);
     }
 
     /** @param array<string, int> $c */
-    private function insertIp(int $ipId, string $date, array $c): void
+    private function insertAttempt(int $ipId, int $projectId, string $date, array $c): void
     {
-        $this->insert(
-            'stats_ip',
-            ['ip_address_id' => $ipId, 'stat_date' => $date],
-            $c,
-            [
-                'sends',
-                'send_recipients',
-                'send_attempts',
-                'attempted',
-                'accepted',
-                'deferred',
-                'bounced_recipient',
-                'bounced_infrastructure',
-                'bounced_unknown',
-                'complained',
-                'suppressed',
-                'failed'
-            ],
-            true,
-        );
-    }
-
-    /** @param array<string, int> $c */
-    private function insertIpProject(int $ipId, int $projectId, string $date, array $c): void
-    {
-        $c['sent'] = $c['attempted'];
-        $this->insert(
-            'stats_ip_project',
-            ['ip_address_id' => $ipId, 'project_id' => $projectId, 'stat_date' => $date],
-            $c,
-            ['sent', 'accepted', 'bounced_recipient', 'bounced_infrastructure', 'bounced_unknown', 'complained'],
-            false,
-        );
-    }
-
-    /** @param array<string, int> $c */
-    private function insertDomain(?int $projectId, ?int $ipId, string $domain, string $date, array $c): void
-    {
-        $c += $this->emptyCounts();
-        $this->insert(
-            'stats_delivery_domain',
-            ['project_id' => $projectId, 'ip_address_id' => $ipId, 'recipient_domain' => $domain, 'stat_date' => $date],
-            $c,
-            ['sent', 'accepted', 'bounced_recipient', 'bounced_infrastructure', 'bounced_unknown', 'complained'],
-            false,
-            false,
-        );
+        $data = ['ip_address_id' => $ipId, 'project_id' => $projectId, 'stat_date' => $date];
+        foreach ([
+            'attempted', 'accepted', 'deferred', 'bounced_recipient', 'bounced_infrastructure',
+            'bounced_unknown', 'failed',
+        ] as $f) {
+            $data[$f] = $c[$f];
+        }
+        $this->connection->insert('stats_attempt', $data);
     }
 }

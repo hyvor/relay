@@ -304,7 +304,6 @@ export interface SudoStatsDaily extends SudoStatsCounts {
 }
 
 export interface SudoStatsIp extends SudoStatsCounts {
-	send_attempts: number;
 	attempted: number;
 	id: number;
 	ip: string;
@@ -315,11 +314,6 @@ export interface SudoStatsIp extends SudoStatsCounts {
 export interface SudoStatsProject extends SudoStatsCounts {
 	id: number;
 	name: string;
-}
-
-export interface SudoStatsDomain extends SudoStatsCounts {
-	attempted: number;
-	domain: string;
 }
 
 export interface SudoStats {
@@ -337,5 +331,4 @@ export interface SudoStats {
 	daily: SudoStatsDaily[];
 	ips: SudoStatsIp[];
 	projects: SudoStatsProject[];
-	domains: SudoStatsDomain[];
 }
