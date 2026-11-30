@@ -2,152 +2,122 @@
 	import { onMount } from 'svelte';
 	import { getSudoStats } from '../sudoActions';
 	import type { SudoStats } from '../sudoTypes';
-	import { IconMessage, Loader, Button } from '@hyvor/design/components';
-	import Stat from '../../console/(nav)/[id]/overview/Stat.svelte';
+	import { IconMessage, Loader, TabNav, TabNavItem } from '@hyvor/design/components';
+	import { isoDate, periodLabel, prevLabel, type Period } from './statsUtils';
+	import StatsPeriodSelector from './StatsPeriodSelector.svelte';
+	import StatsOverview from './StatsOverview.svelte';
+	import StatsIps from './StatsIps.svelte';
+	import StatsProjects from './StatsProjects.svelte';
 
-	let stats: SudoStats = $state({} as SudoStats);
-	let statsLoading = $state(true);
-	let statsError = $state('');
-	let selectedPeriod: 'today' | '7d' | '30d' = $state('today');
+	let stats: SudoStats | null = $state(null);
+	let loading = $state(true);
+	let error = $state('');
+	let period: Period = $state('7d');
+	let customFrom = $state(isoDate(new Date(Date.now() - 13 * 86400000)));
+	let customTo = $state(isoDate(new Date()));
+	let tab: 'overview' | 'ips' | 'projects' = $state('overview');
 
-	onMount(() => {
-		loadStats();
-	});
+	onMount(load);
 
-	function loadStats() {
-		statsLoading = true;
-		statsError = '';
-
-		getSudoStats(selectedPeriod)
-			.then((res) => {
-				stats = res;
-			})
-			.catch((err) => {
-				statsError = err.message || 'Failed to load stats';
-			})
-			.finally(() => {
-				statsLoading = false;
-			});
+	function load() {
+		loading = true;
+		error = '';
+		getSudoStats(period, customFrom, customTo)
+			.then((res) => (stats = res))
+			.catch((e) => (error = e.message || 'Failed to load stats'))
+			.finally(() => (loading = false));
 	}
 
-	function setPeriod(period: 'today' | '7d' | '30d') {
-		selectedPeriod = period;
-		loadStats();
-	}
-
-	function roundToTwoDecimalPlaces(value: number): number {
-		return Math.round(value * 100) / 100;
-	}
-
-	function getPeriodLabel(period: string): string {
-		const labels = {
-			'30d': 'Last 30 days',
-			'7d': 'Last 7 days',
-			today: 'Today'
-		};
-		return labels[period as keyof typeof labels] || 'Today';
-	}
-
-	function getRateColor(value: number): string {
-		if (value >= 0.1) {
-			return 'var(--red)';
-		} else if (value >= 0.05) {
-			return 'var(--orange)';
-		} else {
-			return 'inherit';
-		}
+	function setPeriod(p: Period) {
+		period = p;
+		if (p !== 'custom') load();
 	}
 </script>
 
-<div class="stats-wrap">
-	<div class="period-buttons">
-		<Button
-			size="x-small"
-			variant={selectedPeriod === 'today' ? 'fill' : 'outline'}
-			onclick={() => setPeriod('today')}
-		>
-			Today
-		</Button>
-		<Button
-			size="x-small"
-			variant={selectedPeriod === '7d' ? 'fill' : 'outline'}
-			onclick={() => setPeriod('7d')}
-		>
-			7d
-		</Button>
-		<Button
-			size="x-small"
-			variant={selectedPeriod === '30d' ? 'fill' : 'outline'}
-			onclick={() => setPeriod('30d')}
-		>
-			30d
-		</Button>
+<div class="page">
+	<div class="header">
+		<div>
+			<h2>Stats</h2>
+			{#if stats}
+				<div class="sub">
+					{stats.start_date === stats.end_date
+						? stats.start_date
+						: `${stats.start_date} → ${stats.end_date}`} · compared with {prevLabel(period)} · all dates are in UTC
+				</div>
+			{/if}
+		</div>
+		<StatsPeriodSelector
+			{period}
+			bind:customFrom
+			bind:customTo
+			onPeriodChange={setPeriod}
+			onApplyCustom={load}
+		/>
 	</div>
 
-	{#if statsLoading}
+	<div class="tabs">
+		<TabNav>
+			<TabNavItem name="overview" active={tab === 'overview'} onclick={() => (tab = 'overview')}>
+				Overview
+			</TabNavItem>
+			<TabNavItem name="ips" active={tab === 'ips'} onclick={() => (tab = 'ips')}>
+				IP Addresses
+			</TabNavItem>
+			<TabNavItem name="projects" active={tab === 'projects'} onclick={() => (tab = 'projects')}>
+				Projects
+			</TabNavItem>
+		</TabNav>
+	</div>
+
+	{#if loading && !stats}
 		<Loader block padding={55} />
-	{:else if statsError}
-		<IconMessage error message={statsError} />
-	{:else}
-		<div class="stats">
-			<Stat>
-				{#snippet title()}
-					Projects <span class="period-label">({getPeriodLabel(selectedPeriod)})</span>
-				{/snippet}
-				{stats.project_count || 0}
-			</Stat>
-			<Stat>
-				{#snippet title()}
-					Sends <span class="period-label">({getPeriodLabel(selectedPeriod)})</span>
-				{/snippet}
-				{stats.sends || 0}
-			</Stat>
-			<Stat>
-				{#snippet title()}
-					Bounce Rate <span class="period-label">({getPeriodLabel(selectedPeriod)})</span>
-				{/snippet}
-				<span style="color: {getRateColor(stats.bounce_rate || 0)}">
-					{roundToTwoDecimalPlaces((stats.bounce_rate || 0) * 100)}%
-				</span>
-			</Stat>
-			<Stat>
-				{#snippet title()}
-					Complaint Rate <span class="period-label"
-						>({getPeriodLabel(selectedPeriod)})</span
-					>
-				{/snippet}
-				<span style="color: {getRateColor(stats.complaint_rate || 0)}">
-					{roundToTwoDecimalPlaces((stats.complaint_rate || 0) * 100)}%
-				</span>
-			</Stat>
+	{:else if error}
+		<IconMessage error message={error} />
+	{:else if stats}
+		<div class="content" class:loading>
+			{#if tab === 'overview'}
+				<StatsOverview {stats} {period} />
+			{:else if tab === 'ips'}
+				<StatsIps
+					ips={stats.ips}
+					periodText={periodLabel(period, stats.start_date, stats.end_date)}
+				/>
+			{:else if tab === 'projects'}
+				<StatsProjects
+					projects={stats.projects}
+					periodText={periodLabel(period, stats.start_date, stats.end_date)}
+				/>
+			{/if}
 		</div>
 	{/if}
 </div>
 
 <style>
-	.stats-wrap {
-		border-bottom: 1px solid var(--border);
-		max-height: 300px;
-	}
-
-	.period-buttons {
+	.page {
 		display: flex;
-		gap: 5px;
-		padding: 20px 50px 0;
-		justify-content: flex-start;
+		flex-direction: column;
+		flex: 1;
+		min-height: 0;
+		overflow: auto;
 	}
-
-	.stats {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-		gap: 16px;
-		padding: 20px 50px 30px;
+	.header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		padding: 24px 40px 12px;
 	}
-
-	.period-label {
-		font-size: 12px;
+	h2 {
+		margin: 0;
+		font-size: 22px;
+	}
+	.sub {
 		color: var(--text-light);
-		font-weight: normal;
-		margin-left: 3px;
+		font-size: 13px;
+	}
+	.tabs {
+		padding: 0 30px;
+	}
+	.content.loading {
+		opacity: 0.5;
 	}
 </style>

@@ -13,6 +13,7 @@ use App\Service\Instance\InstanceService;
 use App\Service\Ip\IpAddressService;
 use App\Service\Ip\WarmupScheduleService;
 use App\Service\Server\ServerService;
+use App\Service\Stats\StatsThresholds;
 use App\Service\Sudo\SudoPermission;
 use Hyvor\Internal\Bundle\Api\SudoAuthorizationListener;
 use Hyvor\Internal\Bundle\Api\SudoPermissionRequired;
@@ -53,6 +54,7 @@ class SudoController extends AbstractController
                 'instance' => $this->internalConfig->getInstance(),
                 'blacklists' => IpBlacklists::getBlacklists(),
                 'default_warmup_schedule' => WarmupScheduleService::DEFAULT_SCHEDULE,
+                'stats_thresholds' => StatsThresholds::toArray(),
                 'user' => [
                     'id' => $user->id,
                     'name' => $user->name ?? $user->username,

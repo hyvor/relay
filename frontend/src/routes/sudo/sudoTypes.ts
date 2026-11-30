@@ -13,12 +13,26 @@ export interface SudoConfig {
 	instance: string;
 	blacklists: Blacklist[];
 	default_warmup_schedule: number[];
+	stats_thresholds: StatsThresholds;
 	user: {
 		id: number;
 		name: string;
 		email: string;
 		picture_url: string | null;
 	};
+}
+
+export interface StatsThreshold {
+	warn: number;
+	bad: number;
+}
+
+export interface StatsThresholds {
+	bounce: StatsThreshold;
+	complaint: StatsThreshold;
+	infrastructure_bounce: StatsThreshold;
+	deferred: StatsThreshold;
+	min_volume_for_alerts: number;
 }
 
 export interface Instance {
@@ -276,9 +290,58 @@ export interface WarmupSchedule {
 	ip_address_id: number;
 }
 
-export interface SudoStats {
-	project_count: number;
+export interface SudoStatsRates {
+	accepted: number;
+	deferred: number;
+	bounce: number;
+	bounce_recipient: number;
+	bounce_infrastructure: number;
+	bounce_unknown: number;
+	complaint: number;
+	suppressed: number;
+	failed: number;
+}
+
+export interface SudoStatsCounts {
 	sends: number;
-	bounce_rate: number;
-	complaint_rate: number;
+	send_recipients: number;
+	accepted: number;
+	deferred: number;
+	bounced: number;
+	bounced_recipient: number;
+	bounced_infrastructure: number;
+	bounced_unknown: number;
+	complained: number;
+	suppressed: number;
+	failed: number;
+	rates: SudoStatsRates;
+}
+
+export interface SudoStatsTotals extends SudoStatsCounts {
+	projects: number;
+}
+
+export interface SudoStatsDaily extends SudoStatsCounts {
+	date: string;
+}
+
+export interface SudoStatsIp extends SudoStatsCounts {
+	attempted: number;
+	id: number;
+}
+
+export interface SudoStatsProject extends SudoStatsCounts {
+	id: number;
+	name: string;
+}
+
+export interface SudoStats {
+	period: 'today' | '7d' | '30d' | '1y' | 'custom';
+	start_date: string;
+	end_date: string;
+	totals: SudoStatsTotals;
+	previous_totals: SudoStatsTotals;
+	daily: SudoStatsDaily[];
+	ips: SudoStatsIp[];
+	projects: SudoStatsProject[];
 }
