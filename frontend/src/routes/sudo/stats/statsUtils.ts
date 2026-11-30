@@ -14,8 +14,7 @@ export const compactNum = (n: number) => compact.format(n || 0);
 export const pct = (r: number, digits = 2) => ((r || 0) * 100).toFixed(digits) + '%';
 
 export function isoDate(d: Date) {
-	const p = (n: number) => String(n).padStart(2, '0');
-	return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+	return d.toISOString().slice(0, 10);
 }
 
 // ---- health levels (thresholds are defined in the backend: StatsThresholds.php) ----

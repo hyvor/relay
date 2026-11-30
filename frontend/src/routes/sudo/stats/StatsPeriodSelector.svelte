@@ -63,6 +63,8 @@
 		</form>
 		{#if !customValid}
 			<div class="hint">Pick a valid range (max 366 days)</div>
+		{:else}
+			<div class="note">Dates are in UTC</div>
 		{/if}
 	{/if}
 </div>
@@ -91,6 +93,10 @@
 		font-size: 13px;
 		color: var(--text);
 		font-family: inherit;
+	}
+	.note {
+		font-size: 12px;
+		color: var(--text-light);
 	}
 	.hint {
 		font-size: 12px;

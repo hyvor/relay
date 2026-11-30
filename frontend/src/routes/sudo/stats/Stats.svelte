@@ -42,7 +42,7 @@
 				<div class="sub">
 					{stats.start_date === stats.end_date
 						? stats.start_date
-						: `${stats.start_date} → ${stats.end_date}`} · compared with {prevLabel(period)}
+						: `${stats.start_date} → ${stats.end_date}`} · compared with {prevLabel(period)} · all dates are in UTC
 				</div>
 			{/if}
 		</div>
