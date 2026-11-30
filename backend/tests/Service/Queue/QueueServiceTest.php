@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service\Queue;
 
+use App\Service\Queue\Exception\NoQueuesFoundException;
 use App\Entity\Type\QueueType;
 use App\Service\Queue\QueueService;
 use App\Tests\Case\KernelTestCase;
@@ -78,7 +79,7 @@ class QueueServiceTest extends KernelTestCase
     {
         QueueFactory::createDefault(QueueType::DISTRIBUTIONAL);
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(NoQueuesFoundException::class);
         $this->queueService->selectQueue(QueueType::TRANSACTIONAL, 1);
     }
 

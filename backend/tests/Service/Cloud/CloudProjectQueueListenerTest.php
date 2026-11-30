@@ -2,6 +2,7 @@
 
 namespace App\Tests\Service\Cloud;
 
+use App\Service\Queue\Exception\NoQueuesFoundException;
 use App\Entity\Queue;
 use App\Entity\Type\KycStatus;
 use App\Entity\Type\ProjectSendType;
@@ -126,7 +127,7 @@ class CloudProjectQueueListenerTest extends KernelTestCase
         $this->em->remove($this->transactionalDefault);
         $this->em->flush();
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(NoQueuesFoundException::class);
         $this->resolve();
     }
 
@@ -172,7 +173,7 @@ class CloudProjectQueueListenerTest extends KernelTestCase
         $this->em->remove($this->transactionalTrial);
         $this->em->flush();
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(NoQueuesFoundException::class);
         $this->resolve();
     }
 }

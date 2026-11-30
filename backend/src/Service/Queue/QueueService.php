@@ -7,6 +7,7 @@ use App\Entity\Project;
 use App\Entity\Queue;
 use App\Entity\Send;
 use App\Entity\Type\QueueType;
+use App\Service\Queue\Exception\NoQueuesFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockAwareTrait;
 
@@ -50,12 +51,15 @@ class QueueService
         return $this->em->getRepository(Queue::class)->findBy(['type' => $type], ['id' => 'ASC']);
     }
 
+    /**
+     * @throws NoQueuesFoundException
+     */
     public function selectQueue(QueueType $type, int $projectId): Queue
     {
         assert($type !== QueueType::DEDICATED, 'Dedicated queues cannot be selected by type');
 
         return $this->pickQueue($this->getQueuesByType($type), $projectId)
-            ?? throw new \LogicException("No queues found for type {$type->value}");
+            ?? throw new NoQueuesFoundException("No queues found for type {$type->value}");
     }
 
     /**

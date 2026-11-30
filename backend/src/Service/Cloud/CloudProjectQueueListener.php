@@ -8,6 +8,7 @@ use App\Entity\Type\QueueType;
 use App\Service\Cloud\Billing\LicenseService;
 use App\Service\Kyc\KycService;
 use App\Service\Queue\Event\ProjectQueueSelectingEvent;
+use App\Service\Queue\Exception\NoQueuesFoundException;
 use App\Service\Queue\QueueService;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
@@ -21,8 +22,6 @@ use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
  * Projects of organizations that are not production-eligible (paid + KYC approved)
  * are routed to the trial queue of the type. Other projects are distributed across
  * the remaining (production) queues of the type.
- *
- * Trial queues are set up manually in sudo.
  */
 #[AsEventListener]
 class CloudProjectQueueListener
@@ -102,7 +101,7 @@ class CloudProjectQueueListener
         $productionQueues = array_filter($queues, fn(Queue $queue) => !$this->isTrialQueue($queue));
 
         return $this->queueService->pickQueue($productionQueues, $projectId)
-            ?? throw new \LogicException("No production queues found for type {$type->value}");
+            ?? throw new NoQueuesFoundException("No production queues found for type {$type->value}");
     }
 
     /**
@@ -116,7 +115,7 @@ class CloudProjectQueueListener
             }
         }
 
-        throw new \LogicException("Trial queue for type {$type->value} not found");
+        throw new NoQueuesFoundException("Trial queue for type {$type->value} not found");
     }
 
     private function isTrialQueue(Queue $queue): bool

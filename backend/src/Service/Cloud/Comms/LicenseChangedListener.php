@@ -17,7 +17,8 @@ class LicenseChangedListener
 
     public function __invoke(LicenseChanged $event): void
     {
-        $this->licenseService->clearLicenseCache($event->getOrganizationId());
-        $this->projectQueueResolver->reassignOrganization($event->getOrganizationId());
+        $this->licenseService->setLicense($event->getOrganizationId(), $event->getNewLicense());
+
+        $this->projectQueueResolver->reassignProjectsOfOrganization($event->getOrganizationId());
     }
 }

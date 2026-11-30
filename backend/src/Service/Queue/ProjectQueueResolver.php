@@ -7,6 +7,7 @@ use App\Entity\Queue;
 use App\Entity\Type\QueueType;
 use App\Service\Project\ProjectService;
 use App\Service\Queue\Event\ProjectQueueSelectingEvent;
+use App\Service\Queue\Exception\NoQueuesFoundException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 
@@ -20,12 +21,18 @@ class ProjectQueueResolver
         private ProjectService $projectService,
     ) {}
 
+    /**
+     * @throws NoQueuesFoundException
+     */
     public function resolve(Project $project): Queue
     {
         return $project->getQueue() ?? $this->assign($project);
     }
 
-    public function assign(Project $project, bool $flush = true): Queue
+    /**
+     * @throws NoQueuesFoundException
+     */
+    private function assign(Project $project, bool $flush = true): Queue
     {
         $event = new ProjectQueueSelectingEvent($project);
         $this->ed->dispatch($event);
@@ -46,7 +53,10 @@ class ProjectQueueResolver
         return $queue;
     }
 
-    public function reassignOrganization(int $organizationId): void
+    /**
+     * @throws NoQueuesFoundException
+     */
+    public function reassignProjectsOfOrganization(int $organizationId): void
     {
         $projects = $this->projectService->getProjectsByOrganizationId($organizationId);
 

@@ -111,7 +111,7 @@ class ProjectQueueResolverTest extends KernelTestCase
         $projectDedicated = ProjectFactory::createOne(['organization_id' => 1, 'queue' => $dedicated]);
         $otherOrgProject = ProjectFactory::createOne(['organization_id' => 2, 'queue' => $default]);
 
-        $this->resolver->reassignOrganization(1);
+        $this->resolver->reassignProjectsOfOrganization(1);
 
         $this->assertSame($selected->getId(), $project1->getQueue()?->getId());
         $this->assertSame($selected->getId(), $project2->getQueue()?->getId());

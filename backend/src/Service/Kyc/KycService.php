@@ -42,8 +42,7 @@ class KycService
         private KycEmailService $kycEmailService,
         private ProjectQueueResolver $projectQueueResolver,
         private LicenseService $licenseService,
-    ) {
-    }
+    ) {}
 
     /**
      * @return string[]
@@ -327,7 +326,7 @@ class KycService
         try {
             // approval may have just started a subscription
             $this->licenseService->clearLicenseCache($organizationId);
-            $this->projectQueueResolver->reassignOrganization($organizationId);
+            $this->projectQueueResolver->reassignProjectsOfOrganization($organizationId);
         } catch (\Throwable $e) {
             $this->logger->error('Failed to reassign queues after a KYC status change', [
                 'organizationId' => $organizationId,

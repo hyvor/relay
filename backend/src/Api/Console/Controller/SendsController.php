@@ -14,6 +14,7 @@ use App\Entity\Project;
 use App\Entity\Send;
 use App\Entity\Type\SendRecipientStatus;
 use App\Service\Domain\DomainService;
+use App\Service\Queue\Exception\NoQueuesFoundException;
 use App\Service\Queue\ProjectQueueResolver;
 use App\Service\Send\EmailAddressFormat;
 use App\Service\Send\Event\SendValidatingEvent;
@@ -113,7 +114,13 @@ class SendsController extends AbstractController
             throw new BadRequestException($validatingEvent->error);
         }
 
-        $queue = $this->projectQueueResolver->resolve($project);
+        try {
+            $queue = $this->projectQueueResolver->resolve($project);
+        } catch (NoQueuesFoundException) {
+            throw new BadRequestException(
+                'No queues are available to send this email. Please contact support.'
+            );
+        }
 
         try {
             $attachments = $sendEmailInput->getAttachments();
