@@ -64,12 +64,10 @@ class SendRecipientService
         ?BounceReason $bounceReason = null,
     ): void {
         $sendRecipient->setStatus($status);
-        // the bounce reason is only kept while the recipient is bounced
         $sendRecipient->setBounceReason($status === SendRecipientStatus::BOUNCED ? $bounceReason : null);
         $this->em->persist($sendRecipient);
         $this->em->flush();
 
-        // stats_recipient counts recipients by the day they were added
         $this->statsService->markDateOutdated($sendRecipient->getSend()->getCreatedAt());
     }
 }
