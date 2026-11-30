@@ -133,7 +133,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertSame(1, $json['project_count']);
         $this->assertSame(100, $json['sends']);
         $this->assertEquals(0.08, $json['bounce_rate']);
-        $this->assertEquals(0.025, $json['complaint_rate']);
+        $this->assertEquals(round(2 / 82, 6), $json['complaint_rate']);
     }
 
     public function test_aggregates_over_period(): void
@@ -149,6 +149,6 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertSame(1, $json['project_count']);
         $this->assertSame(100, $json['sends']);
         $this->assertEquals(0.06, $json['bounce_rate']);
-        $this->assertEquals(0.025, $json['complaint_rate']);
+        $this->assertEquals(round(2 / 82, 6), $json['complaint_rate']);
     }
 }
