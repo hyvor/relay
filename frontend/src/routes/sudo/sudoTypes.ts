@@ -13,12 +13,26 @@ export interface SudoConfig {
 	instance: string;
 	blacklists: Blacklist[];
 	default_warmup_schedule: number[];
+	stats_thresholds: StatsThresholds;
 	user: {
 		id: number;
 		name: string;
 		email: string;
 		picture_url: string | null;
 	};
+}
+
+export interface StatsThreshold {
+	warn: number;
+	bad: number;
+}
+
+export interface StatsThresholds {
+	bounce: StatsThreshold;
+	complaint: StatsThreshold;
+	infrastructure_bounce: StatsThreshold;
+	deferred: StatsThreshold;
+	min_volume_for_alerts: number;
 }
 
 export interface Instance {
