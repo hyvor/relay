@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { page } from '$app/state';
-	import { Button, CodeBlock, IconMessage, Loader, Tag } from '@hyvor/design/components';
+	import { Button, CodeBlock, IconMessage, Loader, Tag, Tooltip } from '@hyvor/design/components';
 	import IconCaretLeft from '@hyvor/icons/IconCaretLeft';
 	import dayjs from 'dayjs';
 	import { onMount } from 'svelte';
@@ -110,7 +110,11 @@
 						{#if project.queue}
 							<Tag size="small">{project.queue.full_name}</Tag>
 						{:else}
-							<span class="muted">Not assigned yet</span>
+							<Tooltip
+								text="A random {project.send_type} queue will be assigned when an email is sent."
+							>
+								<span class="muted">Not assigned yet</span>
+							</Tooltip>
 						{/if}
 					</div>
 				</div>

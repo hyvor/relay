@@ -48,15 +48,12 @@
 </script>
 
 <div class="queue">
-	<div class="id">
-		({queue.id})
-	</div>
 	<div class="name">
 		{queue.name}
 	</div>
-	{#if actions && queue.projects_count !== null}
+	{#if actions}
 		<div class="projects-count">
-			{queue.projects_count} project{queue.projects_count !== 1 ? 's' : ''}
+			{queue.projects_count ?? 0} project{queue.projects_count !== 1 ? 's' : ''}
 		</div>
 	{/if}
 	<div class="ip-count">
@@ -72,11 +69,15 @@
 	</div>
 	{#if actions}
 		<div class="actions">
-			{#if canDelete}
-				<IconButton color="red" variant="fill-light" size="small" on:click={handleDelete}>
-					<IconTrash size={12} />
-				</IconButton>
-			{/if}
+			<IconButton
+				color="red"
+				variant="fill-light"
+				size="small"
+				disabled={!canDelete}
+				on:click={handleDelete}
+			>
+				<IconTrash size={12} />
+			</IconButton>
 		</div>
 	{/if}
 </div>
@@ -88,11 +89,6 @@
 		padding: 8px 20px;
 		gap: 10px;
 	}
-	.id {
-		color: var(--text-light);
-		font-size: 14px;
-		flex-shrink: 0;
-	}
 	.name {
 		flex: 1;
 		display: flex;
@@ -102,9 +98,14 @@
 	.projects-count {
 		color: var(--text-light);
 		font-size: 14px;
+		width: 90px;
+		text-align: right;
 		flex-shrink: 0;
 	}
 	.ip-count {
+		width: 80px;
+		display: flex;
+		justify-content: flex-end;
 		flex-shrink: 0;
 	}
 	.actions {

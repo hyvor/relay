@@ -6,6 +6,7 @@
 	import type { QueueType } from '../sudoTypes';
 	import QueueRow from './QueueRow.svelte';
 	import CreateQueueModal from './CreateQueueModal.svelte';
+	import IconBoxArrowUpRight from '@hyvor/icons/IconBoxArrowUpRight';
 	import SingleBox from '../SingleBox.svelte';
 
 	let loading = $state(true);
@@ -37,9 +38,13 @@
 	{:else}
 		<div class="header">
 			<div class="tip">
-				Each email is sent to a queue. A server with an IP address assigned to that queue
+				Each email is sent to a queue. An IP address assigned to that queue
 				will process the email. Each project is routed to a transactional or distributional
 				queue based on its type.
+				<a class="docs-link" href="https://hyvor.com/relay/hosting/management#queues" target="_blank">
+					Docs
+					<IconBoxArrowUpRight size={12} />
+				</a>
 			</div>
 			<Button size="small" onclick={() => (creating = true)}>Create Queue</Button>
 		</div>
@@ -80,6 +85,10 @@
 		gap: 20px;
 		padding: 20px;
 		border-bottom: 1px solid var(--border);
+	}
+	.docs-link {
+		color: var(--link);
+		text-decoration: underline;
 	}
 	.tip {
 		font-size: 14px;

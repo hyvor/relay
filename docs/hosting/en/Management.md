@@ -29,6 +29,9 @@ This section covers ongoing management tasks for your Hyvor Relay instance.
 <a href="#system-project">System Project</a>
 </li>
 <li>
+<a href="#queues">Queues</a>
+</li>
+<li>
 <a href="#sudo-users">Sudo Users</a>
 </li>
 <li>
@@ -71,6 +74,12 @@ Then, use the following commands:
 </ul>
 </li>
 </ul>
+
+<h2 id="queues">Queues</h2>
+
+Queues are primarily a risk-management tool for multi-tenant email-sending environments. If you have only a single tenant (your organization), one queue is enough. If many tenants use your Hyvor Relay instance, you can create separate queues to isolate IP addresses, so that issues with one tenant's email sending do not affect the others.
+
+Hyvor Relay has two queue types, **transactional** and **distributional**, one for each [project type](/docs#project). Each queue type can have multiple queues. When a type has multiple queues, a random queue of that type is assigned to each project when it first sends an email.
 
 <h2 id="ip-warmup">IP Warmup</h2>
 
