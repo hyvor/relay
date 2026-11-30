@@ -2,7 +2,6 @@
 
 namespace App\Tests\Service\Queue;
 
-use App\Service\Queue\Exception\NoQueuesFoundException;
 use App\Entity\Type\QueueType;
 use App\Service\Queue\QueueService;
 use App\Tests\Case\KernelTestCase;
@@ -50,37 +49,6 @@ class QueueServiceTest extends KernelTestCase
         $this->assertNull($this->queueService->getQueue(QueueType::TRANSACTIONAL, 'unknown'));
 
         $this->assertSame([$transactional, $eu], $this->queueService->getQueuesByType(QueueType::TRANSACTIONAL));
-    }
-
-    public function test_select_queue_with_one_queue(): void
-    {
-        $queue = QueueFactory::createOne(['type' => QueueType::TRANSACTIONAL, 'name' => 'eu']);
-        QueueFactory::createDefault(QueueType::DISTRIBUTIONAL);
-
-        foreach ([1, 2, 3, 100] as $projectId) {
-            $this->assertSame($queue, $this->queueService->selectQueue(QueueType::TRANSACTIONAL, $projectId));
-        }
-    }
-
-    public function test_select_queue_by_project_id(): void
-    {
-        $queue0 = QueueFactory::createDefault(QueueType::TRANSACTIONAL);
-        $queue1 = QueueFactory::createOne(['type' => QueueType::TRANSACTIONAL, 'name' => 'one']);
-        $queue2 = QueueFactory::createOne(['type' => QueueType::TRANSACTIONAL, 'name' => 'two']);
-        QueueFactory::createOne(['type' => QueueType::DISTRIBUTIONAL, 'name' => 'other']);
-
-        $this->assertSame($queue0, $this->queueService->selectQueue(QueueType::TRANSACTIONAL, 3));
-        $this->assertSame($queue1, $this->queueService->selectQueue(QueueType::TRANSACTIONAL, 4));
-        $this->assertSame($queue2, $this->queueService->selectQueue(QueueType::TRANSACTIONAL, 5));
-        $this->assertSame($queue0, $this->queueService->selectQueue(QueueType::TRANSACTIONAL, 6));
-    }
-
-    public function test_select_queue_throws_when_no_queues(): void
-    {
-        QueueFactory::createDefault(QueueType::DISTRIBUTIONAL);
-
-        $this->expectException(NoQueuesFoundException::class);
-        $this->queueService->selectQueue(QueueType::TRANSACTIONAL, 1);
     }
 
     public function test_queue_full_name(): void

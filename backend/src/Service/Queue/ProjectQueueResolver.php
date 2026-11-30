@@ -37,7 +37,7 @@ class ProjectQueueResolver
         $event = new ProjectQueueSelectingEvent($project);
         $this->ed->dispatch($event);
 
-        $queue = $event->getQueue() ?? $this->queueService->selectQueue(
+        $queue = $event->getQueue() ?? $this->selectQueue(
             QueueType::fromProjectSendType($project->getSendType()),
             $project->getId(),
         );
@@ -51,6 +51,33 @@ class ProjectQueueResolver
         }
 
         return $queue;
+    }
+
+    /**
+     * @throws NoQueuesFoundException
+     */
+    private function selectQueue(QueueType $type, int $projectId): Queue
+    {
+        assert($type !== QueueType::DEDICATED, 'Dedicated queues cannot be selected by type');
+
+        return self::pickQueue($this->queueService->getQueuesByType($type), $projectId)
+            ?? throw new NoQueuesFoundException("No queues found for type {$type->value}");
+    }
+
+    /**
+     * Deterministically picks one of the given queues based on the project ID.
+     *
+     * @param Queue[] $queues
+     */
+    public static function pickQueue(array $queues, int $projectId): ?Queue
+    {
+        $queues = array_values($queues);
+
+        if (count($queues) === 0) {
+            return null;
+        }
+
+        return $queues[$projectId % count($queues)];
     }
 
     /**

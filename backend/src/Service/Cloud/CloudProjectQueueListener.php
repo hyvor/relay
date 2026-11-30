@@ -9,6 +9,7 @@ use App\Service\Cloud\Billing\LicenseService;
 use App\Service\Kyc\KycService;
 use App\Service\Queue\Event\ProjectQueueSelectingEvent;
 use App\Service\Queue\Exception\NoQueuesFoundException;
+use App\Service\Queue\ProjectQueueResolver;
 use App\Service\Queue\QueueService;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
 use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
@@ -100,7 +101,7 @@ class CloudProjectQueueListener
     {
         $productionQueues = array_filter($queues, fn(Queue $queue) => !$this->isTrialQueue($queue));
 
-        return $this->queueService->pickQueue($productionQueues, $projectId)
+        return ProjectQueueResolver::pickQueue($productionQueues, $projectId)
             ?? throw new NoQueuesFoundException("No production queues found for type {$type->value}");
     }
 

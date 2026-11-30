@@ -5,6 +5,7 @@ namespace App\Tests\Service\Queue;
 use App\Entity\Project;
 use App\Entity\Type\ProjectSendType;
 use App\Entity\Type\QueueType;
+use App\Service\Queue\Exception\NoQueuesFoundException;
 use App\Service\Queue\Event\ProjectQueueSelectingEvent;
 use App\Service\Queue\ProjectQueueResolver;
 use App\Tests\Case\KernelTestCase;
@@ -117,6 +118,40 @@ class ProjectQueueResolverTest extends KernelTestCase
         $this->assertSame($selected->getId(), $project2->getQueue()?->getId());
         $this->assertSame($dedicated->getId(), $projectDedicated->getQueue()?->getId());
         $this->assertSame($default->getId(), $otherOrgProject->getQueue()?->getId());
+    }
+
+    public function test_selects_queue_by_project_id_among_multiple(): void
+    {
+        $q0 = QueueFactory::createDefault(QueueType::TRANSACTIONAL);
+        $q1 = QueueFactory::createOne(['type' => QueueType::TRANSACTIONAL, 'name' => 'one']);
+        QueueFactory::createOne(['type' => QueueType::DISTRIBUTIONAL, 'name' => 'other']);
+
+        $project = ProjectFactory::createOne(['send_type' => ProjectSendType::TRANSACTIONAL]);
+        $expected = [$q0, $q1][$project->getId() % 2];
+
+        $this->assertSame($expected, $this->resolver->resolve($project));
+    }
+
+    public function test_throws_when_no_queues_for_type(): void
+    {
+        QueueFactory::createDefault(QueueType::DISTRIBUTIONAL);
+        $project = ProjectFactory::createOne(['send_type' => ProjectSendType::TRANSACTIONAL]);
+
+        $this->expectException(NoQueuesFoundException::class);
+        $this->resolver->resolve($project);
+    }
+
+    public function test_pick_queue(): void
+    {
+        $q0 = QueueFactory::createDefault(QueueType::TRANSACTIONAL);
+        $q1 = QueueFactory::createOne(['type' => QueueType::TRANSACTIONAL, 'name' => 'one']);
+        $q2 = QueueFactory::createOne(['type' => QueueType::TRANSACTIONAL, 'name' => 'two']);
+
+        $this->assertNull(ProjectQueueResolver::pickQueue([], 1));
+        $this->assertSame($q0, ProjectQueueResolver::pickQueue([$q0], 7));
+        $this->assertSame($q0, ProjectQueueResolver::pickQueue([$q0, $q1, $q2], 3));
+        $this->assertSame($q1, ProjectQueueResolver::pickQueue([$q0, $q1, $q2], 4));
+        $this->assertSame($q2, ProjectQueueResolver::pickQueue([$q0, $q1, $q2], 5));
     }
 
 }
