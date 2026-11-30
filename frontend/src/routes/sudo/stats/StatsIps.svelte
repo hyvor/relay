@@ -23,7 +23,6 @@
 					<th class="r">Deferred</th>
 					<th class="r">Bounce</th>
 					<th class="r">Infra</th>
-					<th>PTR</th>
 				</tr>
 			</thead>
 			<tbody>
@@ -38,10 +37,9 @@
 						<td class="r {infraLevel(ip.rates.bounce_infrastructure)}">
 							{pct(ip.rates.bounce_infrastructure)}
 						</td>
-						<td class={ip.ptr_valid ? 'good' : 'bad'}>{ip.ptr_valid ? 'valid' : 'invalid'}</td>
 					</tr>
 				{:else}
-					<tr><td colspan="8" class="empty">No IP addresses</td></tr>
+					<tr><td colspan="7" class="empty">No IP addresses</td></tr>
 				{/each}
 			</tbody>
 		</table>
@@ -86,8 +84,5 @@
 	}
 	.bad {
 		color: var(--red);
-	}
-	.good {
-		color: var(--green);
 	}
 </style>

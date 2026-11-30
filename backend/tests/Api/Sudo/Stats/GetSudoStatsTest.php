@@ -208,14 +208,10 @@ class GetSudoStatsTest extends WebTestCase
         $busy = IpAddressFactory::createOne([
             'server' => $server,
             'ip_address' => '1.1.1.1',
-            'is_ptr_forward_valid' => true,
-            'is_ptr_reverse_valid' => true,
         ]);
         $idle = IpAddressFactory::createOne([
             'server' => $server,
             'ip_address' => '2.2.2.2',
-            'is_ptr_forward_valid' => true,
-            'is_ptr_reverse_valid' => false,
         ]);
 
         $this->insertAttemptStats($busy->getId(), $project, 0, 100, 80, 10, 5);
@@ -229,7 +225,6 @@ class GetSudoStatsTest extends WebTestCase
         // ordered by attempts
         $this->assertSame('1.1.1.1', $ips[0]['ip']);
         $this->assertSame('mx1.example.com', $ips[0]['server']);
-        $this->assertTrue($ips[0]['ptr_valid']);
         $this->assertSame(100, $ips[0]['attempted']);
         $this->assertSame(80, $ips[0]['accepted']);
         $this->assertEquals(0.8, $ips[0]['rates']['accepted']);
@@ -238,7 +233,6 @@ class GetSudoStatsTest extends WebTestCase
 
         // IPs without attempts are still listed
         $this->assertSame('2.2.2.2', $ips[1]['ip']);
-        $this->assertFalse($ips[1]['ptr_valid']);
         $this->assertSame(0, $ips[1]['attempted']);
         $this->assertEquals(0.0, $ips[1]['rates']['accepted']);
     }

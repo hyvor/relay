@@ -116,7 +116,6 @@
 	}
 	.tabs {
 		padding: 0 30px;
-		border-bottom: 1px solid var(--border);
 	}
 	.content.loading {
 		opacity: 0.5;

@@ -322,7 +322,6 @@ export interface SudoStatsIp extends SudoStatsCounts {
 	id: number;
 	ip: string;
 	server: string;
-	ptr_valid: boolean;
 }
 
 export interface SudoStatsProject extends SudoStatsCounts {

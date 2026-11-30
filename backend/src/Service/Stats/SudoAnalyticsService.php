@@ -187,7 +187,6 @@ class SudoAnalyticsService
                 i.id,
                 i.ip_address AS ip,
                 srv.hostname AS server,
-                i.is_ptr_forward_valid AND i.is_ptr_reverse_valid AS ptr_valid,
                 COALESCE(SUM(s.attempted), 0) AS attempted,
                 COALESCE(SUM(s.accepted), 0) AS accepted,
                 COALESCE(SUM(s.deferred), 0) AS deferred,
@@ -208,10 +207,9 @@ class SudoAnalyticsService
             $id = (int) $row['id'];
             $ip = (string) $row['ip'];
             $server = (string) $row['server'];
-            $ptrValid = (bool) $row['ptr_valid'];
-            unset($row['id'], $row['ip'], $row['server'], $row['ptr_valid']);
+            unset($row['id'], $row['ip'], $row['server']);
 
-            return ['id' => $id, 'ip' => $ip, 'server' => $server, 'ptr_valid' => $ptrValid]
+            return ['id' => $id, 'ip' => $ip, 'server' => $server]
                 + $this->withDerived($row, byAttempts: true);
         }, $rows);
     }

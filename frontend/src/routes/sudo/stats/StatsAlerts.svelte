@@ -60,9 +60,6 @@
 					text: `IP ${ip.ip} (${ip.server}) looks unhealthy: ${pct(ip.rates.bounce_infrastructure)} infra bounces, ${pct(ip.rates.deferred, 1)} deferred.`
 				});
 			}
-			if (!ip.ptr_valid) {
-				out.push({ level: 'warn', text: `IP ${ip.ip} (${ip.server}) has invalid PTR records.` });
-			}
 		}
 		for (const p of stats.projects) {
 			if (p.send_recipients < minVolume) continue;
