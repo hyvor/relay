@@ -13,11 +13,63 @@ use App\Tests\Factory\ServerFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Clock\Clock;
 
+/**
+ * @phpstan-type Rates array<string, float|int>
+ * @phpstan-type Totals array{
+ *     projects: int,
+ *     send_recipients: int,
+ *     accepted: int,
+ *     bounced: int,
+ *     bounced_recipient: int,
+ *     bounced_infrastructure: int,
+ *     complained: int,
+ *     rates: Rates,
+ * }
+ * @phpstan-type Daily array{
+ *     date: string,
+ *     send_recipients: int,
+ *     bounced: int,
+ *     rates: Rates,
+ * }
+ * @phpstan-type Ip array{
+ *     id: int,
+ *     attempted: int,
+ *     accepted: int,
+ *     rates: Rates,
+ * }
+ * @phpstan-type ProjectRow array{
+ *     id: int,
+ *     name: string,
+ *     send_recipients: int,
+ *     bounced: int,
+ *     rates: Rates,
+ * }
+ * @phpstan-type StatsResponse array{
+ *     period: string,
+ *     start_date: string,
+ *     end_date: string,
+ *     totals: Totals,
+ *     previous_totals: Totals,
+ *     daily: list<Daily>,
+ *     ips: list<Ip>,
+ *     projects: list<ProjectRow>,
+ * }
+ */
 #[CoversClass(SudoStatsController::class)]
 #[CoversClass(SudoAnalyticsService::class)]
 #[CoversClass(SudoStatsInput::class)]
 class GetSudoStatsTest extends WebTestCase
 {
+    /**
+     * @return StatsResponse
+     */
+    private function getStatsJson(): array
+    {
+        /** @var StatsResponse $json */
+        $json = $this->getJson();
+        return $json;
+    }
+
     private function insertProjectStats(
         Project $project,
         int $daysAgo,
@@ -91,17 +143,14 @@ class GetSudoStatsTest extends WebTestCase
         $this->sudoApi('GET', '/stats?period=7d');
         $this->assertResponseStatusCodeSame(200);
 
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
         $today = Clock::get()->now()->format('Y-m-d');
 
         $this->assertSame('7d', $json['period']);
         $this->assertSame($today, $json['end_date']);
         $this->assertSame(Clock::get()->now()->modify('-6 days')->format('Y-m-d'), $json['start_date']);
-        $this->assertIsArray($json['totals']);
-        $this->assertIsArray($json['previous_totals']);
         $this->assertSame(0, $json['totals']['send_recipients']);
         $this->assertSame(0, $json['totals']['projects']);
-        $this->assertIsArray($json['totals']['rates']);
         $this->assertSame([], $json['ips']);
         $this->assertSame([], $json['projects']);
         $this->assertCount(7, $json['daily']);
@@ -113,7 +162,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->insertProjectStats($project, 0, 100, 80, 5, 3, 2);
 
         $this->sudoApi('GET', '/stats');
-        $totals = $this->getJson()['totals'];
+        $totals = $this->getStatsJson()['totals'];
 
         $this->assertSame(100, $totals['send_recipients']);
         $this->assertSame(80, $totals['accepted']);
@@ -134,7 +183,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->insertProjectStats($project, 2, 90, 90, 0, 0, 0); // before previous
 
         $this->sudoApi('GET', '/stats?period=today');
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
 
         $this->assertSame(10, $json['totals']['send_recipients']);
         $this->assertSame(40, $json['previous_totals']['send_recipients']);
@@ -147,7 +196,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->insertProjectStats($project, 0, 10, 8, 2, 0, 0);
 
         $this->sudoApi('GET', '/stats?period=7d');
-        $daily = $this->getJson()['daily'];
+        $daily = $this->getStatsJson()['daily'];
 
         $this->assertCount(7, $daily);
         $dates = array_column($daily, 'date');
@@ -166,7 +215,7 @@ class GetSudoStatsTest extends WebTestCase
     public function test_daily_shows_at_least_7_days_for_today_period(): void
     {
         $this->sudoApi('GET', '/stats?period=today');
-        $this->assertCount(7, $this->getJson()['daily']);
+        $this->assertCount(7, $this->getStatsJson()['daily']);
     }
 
     public function test_projects_sorted_by_volume_and_exclude_empty(): void
@@ -180,7 +229,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->insertProjectStats($none, 0, 0, 0, 0, 0, 0);
 
         $this->sudoApi('GET', '/stats');
-        $projects = $this->getJson()['projects'];
+        $projects = $this->getStatsJson()['projects'];
 
         $this->assertCount(2, $projects);
         $this->assertSame($big->getId(), $projects[0]['id']);
@@ -198,7 +247,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->insertProjectStats($project, 5, 10, 10, 0, 0, 0);
 
         $this->sudoApi('GET', '/stats?period=today');
-        $this->assertSame([], $this->getJson()['projects']);
+        $this->assertSame([], $this->getStatsJson()['projects']);
     }
 
     public function test_ips(): void
@@ -218,7 +267,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->insertAttemptStats($busy->getId(), $project, 8, 999, 999); // outside the period
 
         $this->sudoApi('GET', '/stats?period=7d');
-        $ips = $this->getJson()['ips'];
+        $ips = $this->getStatsJson()['ips'];
 
         $this->assertCount(2, $ips);
 
@@ -250,7 +299,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->sudoApi('GET', "/stats?period=custom&from=$from&to=$to");
         $this->assertResponseStatusCodeSame(200);
 
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
         $this->assertSame('custom', $json['period']);
         $this->assertSame($from, $json['start_date']);
         $this->assertSame($to, $json['end_date']);
@@ -267,7 +316,7 @@ class GetSudoStatsTest extends WebTestCase
 
         $this->sudoApi('GET', "/stats?period=custom&from=$day&to=$day");
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame(10, $this->getJson()['totals']['send_recipients']);
+        $this->assertSame(10, $this->getStatsJson()['totals']['send_recipients']);
     }
 
     public function test_custom_period_requires_from_and_to(): void
@@ -313,7 +362,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->sudoApi('GET', '/stats');
         $this->assertResponseStatusCodeSame(200);
 
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
         $this->assertSame(0, $json['totals']['projects']);
         $this->assertSame(0, $json['totals']['send_recipients']);
         $this->assertEquals(0.0, $json['totals']['rates']['bounce']);
@@ -329,7 +378,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->sudoApi('GET', '/stats?period=7d');
         $this->assertResponseStatusCodeSame(200);
 
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
         $this->assertSame(1, $json['totals']['projects']);
         $this->assertSame(10, $json['totals']['send_recipients']);
     }
@@ -359,7 +408,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->sudoApi('GET', '/stats?period=today');
         $this->assertResponseStatusCodeSame(200);
 
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
         $this->assertSame(10, $json['totals']['send_recipients']);
     }
 
@@ -374,7 +423,7 @@ class GetSudoStatsTest extends WebTestCase
 
         $this->sudoApi('GET', '/stats?period=7d');
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame(1, $this->getJson()['totals']['projects']);
+        $this->assertSame(1, $this->getStatsJson()['totals']['projects']);
     }
 
     public function test_calculates_bounce_and_complaint_rates(): void
@@ -385,7 +434,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->sudoApi('GET', '/stats');
         $this->assertResponseStatusCodeSame(200);
 
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
         $this->assertSame(1, $json['totals']['projects']);
         $this->assertSame(100, $json['totals']['send_recipients']);
         $this->assertEquals(0.08, $json['totals']['rates']['bounce']);
@@ -401,7 +450,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->sudoApi('GET', '/stats?period=7d');
         $this->assertResponseStatusCodeSame(200);
 
-        $json = $this->getJson();
+        $json = $this->getStatsJson();
         $this->assertSame(1, $json['totals']['projects']);
         $this->assertSame(100, $json['totals']['send_recipients']);
         $this->assertEquals(0.06, $json['totals']['rates']['bounce']);
