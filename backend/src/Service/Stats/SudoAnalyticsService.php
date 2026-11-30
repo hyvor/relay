@@ -9,9 +9,7 @@ class SudoAnalyticsService
 {
     use ClockAwareTrait;
 
-    public function __construct(private EntityManagerInterface $em)
-    {
-    }
+    public function __construct(private EntityManagerInterface $em) {}
 
     /**
      * @return array<string, mixed>
@@ -38,12 +36,6 @@ class SudoAnalyticsService
         $previous = $this->getTotals($previousStart->format('Y-m-d'), $previousEnd->format('Y-m-d'));
 
         return [
-            // kept at the top level for backward compatibility
-            'project_count' => $totals['projects'],
-            'sends' => $totals['send_recipients'],
-            'bounce_rate' => $totals['rates']['bounce'],
-            'complaint_rate' => $totals['rates']['complaint'],
-
             'period' => $period,
             'start_date' => $start->format('Y-m-d'),
             'end_date' => $end->format('Y-m-d'),
@@ -103,7 +95,7 @@ class SudoAnalyticsService
         $bounced = $c['bounced']
             ?? ($c['bounced_recipient'] + $c['bounced_infrastructure'] + $c['bounced_unknown']);
 
-        $r = fn (int $n, int $d, int $p = 4): float => $d > 0 ? round($n / $d, $p) : 0.0;
+        $r = fn(int $n, int $d, int $p = 4): float => $d > 0 ? round($n / $d, $p) : 0.0;
 
         return [
             'accepted' => $r($c['accepted'], $base),
@@ -160,13 +152,26 @@ class SudoAnalyticsService
             $date = $cursor->format('Y-m-d');
             $daily[] = $byDate[$date] ?? [
                 'date' => $date,
-                'send_recipients' => 0, 'accepted' => 0, 'deferred' => 0,
-                'bounced_recipient' => 0, 'bounced_infrastructure' => 0, 'bounced_unknown' => 0,
-                'complained' => 0, 'suppressed' => 0, 'failed' => 0, 'bounced' => 0,
+                'send_recipients' => 0,
+                'accepted' => 0,
+                'deferred' => 0,
+                'bounced_recipient' => 0,
+                'bounced_infrastructure' => 0,
+                'bounced_unknown' => 0,
+                'complained' => 0,
+                'suppressed' => 0,
+                'failed' => 0,
+                'bounced' => 0,
                 'rates' => $this->rates([
-                    'accepted' => 0, 'deferred' => 0, 'bounced_recipient' => 0,
-                    'bounced_infrastructure' => 0, 'bounced_unknown' => 0, 'complained' => 0,
-                    'suppressed' => 0, 'failed' => 0, 'send_recipients' => 0,
+                    'accepted' => 0,
+                    'deferred' => 0,
+                    'bounced_recipient' => 0,
+                    'bounced_infrastructure' => 0,
+                    'bounced_unknown' => 0,
+                    'complained' => 0,
+                    'suppressed' => 0,
+                    'failed' => 0,
+                    'send_recipients' => 0,
                 ]),
             ];
             $cursor = $cursor->modify('+1 day');
@@ -185,8 +190,6 @@ class SudoAnalyticsService
             <<<SQL
             SELECT
                 i.id,
-                i.ip_address AS ip,
-                srv.hostname AS server,
                 COALESCE(SUM(s.attempted), 0) AS attempted,
                 COALESCE(SUM(s.accepted), 0) AS accepted,
                 COALESCE(SUM(s.deferred), 0) AS deferred,
@@ -195,9 +198,8 @@ class SudoAnalyticsService
                 COALESCE(SUM(s.bounced_unknown), 0) AS bounced_unknown,
                 COALESCE(SUM(s.failed), 0) AS failed
             FROM ip_addresses i
-            JOIN servers srv ON srv.id = i.server_id
             LEFT JOIN stats_attempt s ON s.ip_address_id = i.id AND s.stat_date BETWEEN :from AND :to
-            GROUP BY i.id, srv.hostname
+            GROUP BY i.id
             ORDER BY attempted DESC, i.id
             SQL,
             ['from' => $from, 'to' => $to]
@@ -205,11 +207,9 @@ class SudoAnalyticsService
 
         return array_map(function (array $row): array {
             $id = (int) $row['id'];
-            $ip = (string) $row['ip'];
-            $server = (string) $row['server'];
-            unset($row['id'], $row['ip'], $row['server']);
+            unset($row['id']);
 
-            return ['id' => $id, 'ip' => $ip, 'server' => $server]
+            return ['id' => $id]
                 + $this->withDerived($row, byAttempts: true);
         }, $rows);
     }
@@ -262,7 +262,7 @@ class SudoAnalyticsService
      */
     private function withDerived(array $row, bool $byAttempts = false): array
     {
-        $counts = array_map(fn ($v) => (int) $v, $row);
+        $counts = array_map(fn($v) => (int) $v, $row);
         $counts += ['deferred' => 0, 'complained' => 0, 'suppressed' => 0, 'failed' => 0, 'send_recipients' => 0];
         $counts['bounced'] = $counts['bounced_recipient'] + $counts['bounced_infrastructure'] + $counts['bounced_unknown'];
 

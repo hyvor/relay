@@ -3,6 +3,7 @@
 	import type { SudoStats } from '../sudoTypes';
 	import {
 		bounceLevel,
+		ipAddress,
 		complaintLevel,
 		deferLevel,
 		infraLevel,
@@ -57,7 +58,7 @@
 			) {
 				out.push({
 					level: 'bad',
-					text: `IP ${ip.ip} (${ip.server}) looks unhealthy: ${pct(ip.rates.bounce_infrastructure)} infra bounces, ${pct(ip.rates.deferred, 1)} deferred.`
+					text: `IP ${ipAddress(ip.id)} looks unhealthy: ${pct(ip.rates.bounce_infrastructure)} infra bounces, ${pct(ip.rates.deferred, 1)} deferred.`
 				});
 			}
 		}

@@ -1,5 +1,5 @@
 import { get } from 'svelte/store';
-import { sudoConfigStore } from '../sudoStore';
+import { ipAddressesStore, sudoConfigStore } from '../sudoStore';
 import type { SudoStatsCounts, StatsThreshold, StatsThresholds } from '../sudoTypes';
 
 export type Period = 'today' | '7d' | '30d' | '1y' | 'custom';
@@ -80,4 +80,8 @@ export function funnel(t: SudoStatsCounts) {
 		{ label: 'Complained', value: t.complained, cls: 'f-blue' },
 		{ label: 'Failed', value: t.failed, cls: 'f-purple' }
 	].map((f) => ({ ...f, width: Math.max(1, (f.value / base) * 100) }));
+}
+
+export function ipAddress(id: number) {
+	return get(ipAddressesStore).find((i) => i.id === id)?.ip_address ?? `#${id}`;
 }

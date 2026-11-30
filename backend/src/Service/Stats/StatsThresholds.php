@@ -4,23 +4,22 @@ namespace App\Service\Stats;
 
 /**
  * Rate thresholds used to classify sending health in the sudo stats UI.
- * Rates are fractions (0.01 = 1%). A rate >= WARN is a warning, >= BAD is critical.
- *
  * Industry guidance: Gmail/Yahoo require spam complaints < 0.3% (aim < 0.1%).
+ * A rate >= WARN is a warning, >= BAD is critical.
  */
 final class StatsThresholds
 {
-    public const float BOUNCE_WARN = 0.05;
-    public const float BOUNCE_BAD = 0.1;
+    public const float BOUNCE_WARN = 0.05; // 5%
+    public const float BOUNCE_BAD = 0.1; // 10%
 
-    public const float COMPLAINT_WARN = 0.001;
-    public const float COMPLAINT_BAD = 0.003;
+    public const float COMPLAINT_WARN = 0.001; // 0.1%
+    public const float COMPLAINT_BAD = 0.003; // 0.3%
 
-    public const float INFRASTRUCTURE_BOUNCE_WARN = 0.01;
-    public const float INFRASTRUCTURE_BOUNCE_BAD = 0.03;
+    public const float INFRASTRUCTURE_BOUNCE_WARN = 0.01; // 1%
+    public const float INFRASTRUCTURE_BOUNCE_BAD = 0.03; // 3%
 
-    public const float DEFERRED_WARN = 0.1;
-    public const float DEFERRED_BAD = 0.2;
+    public const float DEFERRED_WARN = 0.1; // 10%
+    public const float DEFERRED_BAD = 0.2; // 20%
 
     /** Minimum attempts (IPs) / recipients (projects) before individual alerts are raised */
     public const int MIN_VOLUME_FOR_ALERTS = 100;

@@ -320,8 +320,6 @@ export interface SudoStatsDaily extends SudoStatsCounts {
 export interface SudoStatsIp extends SudoStatsCounts {
 	attempted: number;
 	id: number;
-	ip: string;
-	server: string;
 }
 
 export interface SudoStatsProject extends SudoStatsCounts {
@@ -330,12 +328,6 @@ export interface SudoStatsProject extends SudoStatsCounts {
 }
 
 export interface SudoStats {
-	// legacy
-	project_count: number;
-	sends: number;
-	bounce_rate: number;
-	complaint_rate: number;
-
 	period: 'today' | '7d' | '30d' | '1y' | 'custom';
 	start_date: string;
 	end_date: string;

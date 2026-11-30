@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ipAddress } from './statsUtils';
 	import type { SudoStatsIp } from '../sudoTypes';
 	import { bounceLevel, deferLevel, infraLevel, num, pct } from './statsUtils';
 	import Section from './Section.svelte';
@@ -17,7 +18,6 @@
 			<thead>
 				<tr>
 					<th>IP</th>
-					<th>Server</th>
 					<th class="r">Attempted</th>
 					<th class="r">Delivered</th>
 					<th class="r">Deferred</th>
@@ -28,8 +28,7 @@
 			<tbody>
 				{#each ips as ip}
 					<tr>
-						<td>{ip.ip}</td>
-						<td>{ip.server}</td>
+						<td>{ipAddress(ip.id)}</td>
 						<td class="r">{num(ip.attempted)}</td>
 						<td class="r">{pct(ip.rates.accepted, 1)}</td>
 						<td class="r {deferLevel(ip.rates.deferred)}">{pct(ip.rates.deferred, 1)}</td>
@@ -39,7 +38,7 @@
 						</td>
 					</tr>
 				{:else}
-					<tr><td colspan="7" class="empty">No IP addresses</td></tr>
+					<tr><td colspan="6" class="empty">No IP addresses</td></tr>
 				{/each}
 			</tbody>
 		</table>

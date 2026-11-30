@@ -223,8 +223,8 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertCount(2, $ips);
 
         // ordered by attempts
-        $this->assertSame('1.1.1.1', $ips[0]['ip']);
-        $this->assertSame('mx1.example.com', $ips[0]['server']);
+        $this->assertSame($busy->getId(), $ips[0]['id']);
+        $this->assertArrayNotHasKey('ip', $ips[0]);
         $this->assertSame(100, $ips[0]['attempted']);
         $this->assertSame(80, $ips[0]['accepted']);
         $this->assertEquals(0.8, $ips[0]['rates']['accepted']);
@@ -232,7 +232,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertEquals(0.05, $ips[0]['rates']['bounce_infrastructure']);
 
         // IPs without attempts are still listed
-        $this->assertSame('2.2.2.2', $ips[1]['ip']);
+        $this->assertSame($idle->getId(), $ips[1]['id']);
         $this->assertSame(0, $ips[1]['attempted']);
         $this->assertEquals(0.0, $ips[1]['rates']['accepted']);
     }
@@ -314,15 +314,10 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200);
 
         $json = $this->getJson();
-        $this->assertArrayHasKey('project_count', $json);
-        $this->assertArrayHasKey('sends', $json);
-        $this->assertArrayHasKey('bounce_rate', $json);
-        $this->assertArrayHasKey('complaint_rate', $json);
-
-        $this->assertSame(0, $json['project_count']);
-        $this->assertSame(0, $json['sends']);
-        $this->assertEquals(0.0, $json['bounce_rate']);
-        $this->assertEquals(0.0, $json['complaint_rate']);
+        $this->assertSame(0, $json['totals']['projects']);
+        $this->assertSame(0, $json['totals']['send_recipients']);
+        $this->assertEquals(0.0, $json['totals']['rates']['bounce']);
+        $this->assertEquals(0.0, $json['totals']['rates']['complaint']);
     }
 
     public function test_gets_7d(): void
@@ -335,8 +330,8 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200);
 
         $json = $this->getJson();
-        $this->assertSame(1, $json['project_count']);
-        $this->assertSame(10, $json['sends']);
+        $this->assertSame(1, $json['totals']['projects']);
+        $this->assertSame(10, $json['totals']['send_recipients']);
     }
 
     public function test_gets_30d(): void
@@ -365,7 +360,7 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200);
 
         $json = $this->getJson();
-        $this->assertSame(10, $json['sends']);
+        $this->assertSame(10, $json['totals']['send_recipients']);
     }
 
     public function test_project_count_only_includes_projects_active_in_period(): void
@@ -379,7 +374,7 @@ class GetSudoStatsTest extends WebTestCase
 
         $this->sudoApi('GET', '/stats?period=7d');
         $this->assertResponseStatusCodeSame(200);
-        $this->assertSame(1, $this->getJson()['project_count']);
+        $this->assertSame(1, $this->getJson()['totals']['projects']);
     }
 
     public function test_calculates_bounce_and_complaint_rates(): void
@@ -391,10 +386,10 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200);
 
         $json = $this->getJson();
-        $this->assertSame(1, $json['project_count']);
-        $this->assertSame(100, $json['sends']);
-        $this->assertEquals(0.08, $json['bounce_rate']);
-        $this->assertEquals(round(2 / 82, 6), $json['complaint_rate']);
+        $this->assertSame(1, $json['totals']['projects']);
+        $this->assertSame(100, $json['totals']['send_recipients']);
+        $this->assertEquals(0.08, $json['totals']['rates']['bounce']);
+        $this->assertEquals(round(2 / 82, 6), $json['totals']['rates']['complaint']);
     }
 
     public function test_aggregates_over_period(): void
@@ -407,9 +402,9 @@ class GetSudoStatsTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200);
 
         $json = $this->getJson();
-        $this->assertSame(1, $json['project_count']);
-        $this->assertSame(100, $json['sends']);
-        $this->assertEquals(0.06, $json['bounce_rate']);
-        $this->assertEquals(round(2 / 82, 6), $json['complaint_rate']);
+        $this->assertSame(1, $json['totals']['projects']);
+        $this->assertSame(100, $json['totals']['send_recipients']);
+        $this->assertEquals(0.06, $json['totals']['rates']['bounce']);
+        $this->assertEquals(round(2 / 82, 6), $json['totals']['rates']['complaint']);
     }
 }
