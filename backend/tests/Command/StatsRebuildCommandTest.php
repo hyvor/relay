@@ -35,7 +35,7 @@ class StatsRebuildCommandTest extends KernelTestCase
         $tester->assertCommandIsSuccessful();
 
         $rows = $this->em->getConnection()->fetchAllAssociative(
-            'SELECT stat_date, accepted FROM stats_project ORDER BY stat_date'
+            'SELECT stat_date, accepted FROM stats_recipient ORDER BY stat_date'
         );
         $this->assertCount(2, $rows);
         $this->assertSame(1, $rows[0]['accepted']);

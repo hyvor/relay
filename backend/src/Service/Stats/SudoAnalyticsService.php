@@ -29,7 +29,7 @@ class SudoAnalyticsService
                                 COALESCE(SUM(accepted), 0) AS total_accepted,
                 COALESCE(SUM(bounced_recipient + bounced_infrastructure + bounced_unknown), 0) AS total_bounced,
                 COALESCE(SUM(complained), 0) AS total_complained
-            FROM stats_project
+            FROM stats_recipient
             WHERE stat_date >= :startDate
             SQL,
             ['startDate' => $startDate->format('Y-m-d')]

@@ -69,7 +69,7 @@ class SendRecipientService
         $this->em->persist($sendRecipient);
         $this->em->flush();
 
-        // stats_project counts recipients by the day they were added
+        // stats_recipient counts recipients by the day they were added
         $this->statsService->markDateOutdated($sendRecipient->getSend()->getCreatedAt());
     }
 }

@@ -11,7 +11,7 @@ final class Version20260610074733 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return 'Add bounce_reason, stats rebuild checkpoint and stats indexes';
+        return 'Add bounce_reason, attempt status, stats rebuild checkpoint and stats indexes';
     }
 
     public function up(Schema $schema): void
@@ -26,6 +26,15 @@ final class Version20260610074733 extends AbstractMigration
 
         $this->addSql('ALTER TABLE instances ADD COLUMN stats_rebuilt_at TIMESTAMPTZ DEFAULT NULL');
 
+        // an attempt only stores what the SMTP server returned at that moment (recipient_status -> status)
+        $this->addSql("CREATE TYPE send_attempt_recipients_status AS ENUM ('accepted', 'deferred', 'bounced', 'failed')");
+        $this->addSql("
+            ALTER TABLE send_attempt_recipients
+                ALTER COLUMN recipient_status TYPE send_attempt_recipients_status
+                USING (CASE WHEN recipient_status::TEXT = 'complained' THEN 'accepted' ELSE recipient_status::TEXT END)::send_attempt_recipients_status
+        ");
+        $this->addSql('ALTER TABLE send_attempt_recipients RENAME COLUMN recipient_status TO status');
+
         // uuid sent as the X-Relay-Recipient header
         $this->addSql('ALTER TABLE send_recipients ADD COLUMN uuid UUID NOT NULL DEFAULT gen_random_uuid()');
         $this->addSql('CREATE UNIQUE INDEX send_recipients_uuid_unique ON send_recipients (uuid)');
@@ -37,6 +46,9 @@ final class Version20260610074733 extends AbstractMigration
 
     public function down(Schema $schema): void
     {
+        $this->addSql('ALTER TABLE send_attempt_recipients RENAME COLUMN status TO recipient_status');
+        $this->addSql('ALTER TABLE send_attempt_recipients ALTER COLUMN recipient_status TYPE send_recipients_status USING recipient_status::TEXT::send_recipients_status');
+        $this->addSql('DROP TYPE send_attempt_recipients_status');
         $this->addSql('DROP INDEX idx_send_attempt_recipients_send_attempt_id');
         $this->addSql('DROP INDEX idx_send_attempts_created_at');
         $this->addSql('ALTER TABLE instances DROP COLUMN stats_rebuilt_at');

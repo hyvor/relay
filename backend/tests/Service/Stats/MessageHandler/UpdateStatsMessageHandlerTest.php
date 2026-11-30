@@ -137,7 +137,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
 
         $this->runHandler();
 
-        $row = $this->row('stats_project', ['project_id' => $project->getId(), 'stat_date' => $date->format('Y-m-d')]);
+        $row = $this->row('stats_recipient', ['project_id' => $project->getId(), 'stat_date' => $date->format('Y-m-d')]);
         $this->assertIsArray($row);
         $this->assertSame(1, $row['sends']);
         $this->assertSame(9, $row['send_recipients']);
@@ -150,19 +150,18 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->assertSame(1, $row['complained']);
         $this->assertSame(1, $row['suppressed']);
         $this->assertSame(1, $row['failed']);
-        $this->assertSame('0.1111', $row['accepted_rate']);
-        $this->assertSame('0.500000', $row['complained_rate']);
+        $this->assertArrayNotHasKey('accepted_rate', $row);
         $this->assertArrayNotHasKey('attempted', $row);
         $this->assertArrayNotHasKey('send_attempts', $row);
 
         // the day after has no recipients added, so no project stats
-        $this->assertFalse($this->row('stats_project', [
+        $this->assertFalse($this->row('stats_recipient', [
             'project_id' => $project->getId(),
             'stat_date' => $date->modify('+1 day')->format('Y-m-d'),
         ]));
     }
 
-    public function test_ip_stats_count_every_attempt(): void
+    public function test_attempt_stats_count_every_attempt(): void
     {
         $date = $this->now();
         $project = ProjectFactory::createOne();
@@ -192,11 +191,12 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
 
         $this->runHandler();
 
-        $row = $this->row('stats_ip', ['ip_address_id' => $ipAddress->getId(), 'stat_date' => $date->format('Y-m-d')]);
+        $row = $this->row('stats_attempt', [
+            'ip_address_id' => $ipAddress->getId(),
+            'project_id' => $project->getId(),
+            'stat_date' => $date->format('Y-m-d'),
+        ]);
         $this->assertIsArray($row);
-        $this->assertSame(1, $row['sends']);
-        $this->assertSame(7, $row['send_recipients']);
-        $this->assertSame(7, $row['send_attempts']);
         $this->assertSame(7, $row['attempted']);
         $this->assertSame(2, $row['accepted']); // accepted + the one that complained later
         $this->assertSame(1, $row['deferred']);
@@ -205,11 +205,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->assertSame(1, $row['bounced_unknown']);
         $this->assertSame(1, $row['failed']);
         $this->assertArrayNotHasKey('complained', $row);
-        $this->assertArrayNotHasKey('complained_rate', $row);
-        $this->assertSame('0.2857', $row['accepted_rate']);
-        $this->assertSame('0.1429', $row['deferred_rate']);
         $this->assertArrayNotHasKey('suppressed', $row);
-        $this->assertArrayNotHasKey('suppressed_rate', $row);
     }
 
     public function test_attempt_stats_use_the_day_of_the_attempt(): void
@@ -228,8 +224,9 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->markOutdated($day2);
         $this->runHandler();
 
-        $row1 = $this->row('stats_ip', ['ip_address_id' => $ipAddress->getId(), 'stat_date' => $day1->format('Y-m-d')]);
-        $row2 = $this->row('stats_ip', ['ip_address_id' => $ipAddress->getId(), 'stat_date' => $day2->format('Y-m-d')]);
+        $where = ['ip_address_id' => $ipAddress->getId(), 'project_id' => $project->getId()];
+        $row1 = $this->row('stats_attempt', [...$where, 'stat_date' => $day1->format('Y-m-d')]);
+        $row2 = $this->row('stats_attempt', [...$where, 'stat_date' => $day2->format('Y-m-d')]);
         $this->assertIsArray($row1);
         $this->assertIsArray($row2);
         $this->assertSame(1, $row1['deferred']);
@@ -238,43 +235,40 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->assertSame(1, $row2['accepted']);
 
         // the recipient is counted once, on the day it was added
-        $project1 = $this->row('stats_project', ['project_id' => $project->getId(), 'stat_date' => $day1->format('Y-m-d')]);
+        $project1 = $this->row('stats_recipient', ['project_id' => $project->getId(), 'stat_date' => $day1->format('Y-m-d')]);
         $this->assertIsArray($project1);
         $this->assertSame(1, $project1['accepted']);
-        $this->assertFalse($this->row('stats_project', ['project_id' => $project->getId(), 'stat_date' => $day2->format('Y-m-d')]));
+        $this->assertFalse($this->row('stats_recipient', ['project_id' => $project->getId(), 'stat_date' => $day2->format('Y-m-d')]));
     }
 
-    public function test_multi_domain_send_does_not_leak_across_domains(): void
+    public function test_attempt_stats_are_per_ip_and_project(): void
     {
         $date = $this->now();
         $project = ProjectFactory::createOne();
+        $otherProject = ProjectFactory::createOne();
         $ipAddress = IpAddressFactory::createOne();
         $send = SendFactory::createOne(['project' => $project, 'created_at' => $date]);
+        $otherSend = SendFactory::createOne(['project' => $otherProject, 'created_at' => $date]);
         $gmail = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::ACCEPTED]);
         $yahoo = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::BOUNCED]);
+        $other = SendRecipientFactory::createOne(['send' => $otherSend, 'status' => SendRecipientStatus::ACCEPTED]);
 
         $this->attempt($send, $gmail, $ipAddress, 'gmail.com', $date, SendAttemptRecipientStatus::ACCEPTED);
         $this->attempt($send, $yahoo, $ipAddress, 'yahoo.com', $date, SendAttemptRecipientStatus::BOUNCED, BounceReason::RECIPIENT);
+        $this->attempt($otherSend, $other, $ipAddress, 'gmail.com', $date, SendAttemptRecipientStatus::ACCEPTED);
 
         $this->runHandler();
 
         $where = ['project_id' => $project->getId(), 'ip_address_id' => $ipAddress->getId(), 'stat_date' => $date->format('Y-m-d')];
+        $row = $this->row('stats_attempt', $where);
+        $this->assertIsArray($row);
+        $this->assertSame(2, $row['attempted']);
+        $this->assertSame(1, $row['accepted']);
+        $this->assertSame(1, $row['bounced_recipient']);
 
-        $gmailRow = $this->row('stats_delivery_domain', [...$where, 'recipient_domain' => 'gmail.com']);
-        $this->assertIsArray($gmailRow);
-        $this->assertSame(1, $gmailRow['sent']);
-        $this->assertSame(1, $gmailRow['accepted']);
-        $this->assertSame(0, $gmailRow['bounced_recipient']);
-
-        $yahooRow = $this->row('stats_delivery_domain', [...$where, 'recipient_domain' => 'yahoo.com']);
-        $this->assertIsArray($yahooRow);
-        $this->assertSame(1, $yahooRow['sent']);
-        $this->assertSame(0, $yahooRow['accepted']);
-        $this->assertSame(1, $yahooRow['bounced_recipient']);
-
-        $ipProject = $this->row('stats_ip_project', $where);
-        $this->assertIsArray($ipProject);
-        $this->assertSame(2, $ipProject['sent']);
+        $otherRow = $this->row('stats_attempt', [...$where, 'project_id' => $otherProject->getId()]);
+        $this->assertIsArray($otherRow);
+        $this->assertSame(1, $otherRow['attempted']);
     }
 
     public function test_async_bounce_does_not_change_attempt_stats(): void
@@ -291,9 +285,9 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->markOutdated($date);
         $this->runHandler();
         $statDate = $date->format('Y-m-d');
-        $ipWhere = ['ip_address_id' => $ipAddress->getId(), 'stat_date' => $statDate];
+        $ipWhere = ['ip_address_id' => $ipAddress->getId(), 'project_id' => $project->getId(), 'stat_date' => $statDate];
         $projectWhere = ['project_id' => $project->getId(), 'stat_date' => $statDate];
-        $this->assertSame(1, $this->row('stats_ip', $ipWhere)['accepted'] ?? null);
+        $this->assertSame(1, $this->row('stats_attempt', $ipWhere)['accepted'] ?? null);
         $this->assertFalse($this->isOutdated($date));
 
         /** @var SendRecipientService $recipientService */
@@ -304,7 +298,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->runHandler();
 
         $this->assertFalse($this->isOutdated($date));
-        $ip = $this->row('stats_ip', $ipWhere);
+        $ip = $this->row('stats_attempt', $ipWhere);
         $this->assertIsArray($ip);
         // the attempts keep what the SMTP server returned at that moment
         $this->assertSame(2, $ip['attempted']);
@@ -312,7 +306,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->assertSame(1, $ip['accepted']);
         $this->assertSame(0, $ip['bounced_recipient']);
 
-        $project = $this->row('stats_project', $projectWhere);
+        $project = $this->row('stats_recipient', $projectWhere);
         $this->assertIsArray($project);
         $this->assertSame(1, $project['send_recipients']);
         $this->assertSame(1, $project['bounced_recipient']);
@@ -360,11 +354,11 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         }
 
         $where = ['project_id' => $project->getId(), 'stat_date' => $date->format('Y-m-d')];
-        $this->assertFalse($this->row('stats_project', $where));
+        $this->assertFalse($this->row('stats_recipient', $where));
 
         $this->runHandler();
 
-        $row = $this->row('stats_project', $where);
+        $row = $this->row('stats_recipient', $where);
         $this->assertIsArray($row);
         $this->assertSame(1, $row['accepted']);
     }
@@ -376,7 +370,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $send = SendFactory::createOne(['project' => $project, 'created_at' => $oldDate]);
         SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::ACCEPTED]);
 
-        $this->em->getConnection()->insert('stats_project', [
+        $this->em->getConnection()->insert('stats_recipient', [
             'project_id' => $project->getId(),
             'stat_date' => $oldDate->format('Y-m-d'),
             'accepted' => 10,
@@ -385,7 +379,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
 
         $this->runHandler();
 
-        $row = $this->row('stats_project', ['project_id' => $project->getId(), 'stat_date' => $oldDate->format('Y-m-d')]);
+        $row = $this->row('stats_recipient', ['project_id' => $project->getId(), 'stat_date' => $oldDate->format('Y-m-d')]);
         $this->assertIsArray($row);
         $this->assertSame(10, $row['accepted']);
         $this->assertTrue($this->isOutdated($oldDate));
@@ -413,7 +407,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $this->runHandler();
 
         foreach (['2026-06-10', '2026-06-12'] as $statDate) {
-            $row = $this->row('stats_project', ['project_id' => $project->getId(), 'stat_date' => $statDate]);
+            $row = $this->row('stats_recipient', ['project_id' => $project->getId(), 'stat_date' => $statDate]);
             $this->assertIsArray($row, "missing stats for $statDate");
             $this->assertSame(1, $row['accepted']);
         }

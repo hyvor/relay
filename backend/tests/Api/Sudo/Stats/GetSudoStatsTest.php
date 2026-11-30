@@ -25,7 +25,7 @@ class GetSudoStatsTest extends WebTestCase
     ): void {
         $this->em->getConnection()->executeStatement(
             <<<SQL
-            INSERT INTO stats_project (
+            INSERT INTO stats_recipient (
                 project_id, stat_date,
                 send_recipients, accepted, bounced_recipient, bounced_infrastructure, complained
             ) VALUES (
