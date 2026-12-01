@@ -24,7 +24,7 @@ func getSymfonyUrl(endpoint string) string {
 	if envValue != "" {
 		baseUrl = envValue
 	} else {
-		baseUrl = "http://localhost:80"
+		baseUrl = "http://127.0.0.1:80"
 	}
 
 	return baseUrl + endpoint

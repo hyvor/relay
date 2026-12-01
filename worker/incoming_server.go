@@ -258,7 +258,7 @@ func (server *IncomingMailServer) StartSmtpServer(
 	smtpServer.Domain = instanceDomain
 	smtpServer.WriteTimeout = smtpServerWriteTimeout
 	smtpServer.ReadTimeout = smtpServerReadTimeout
-	smtpServer.MaxMessageBytes = 1024 * 1024
+	smtpServer.MaxMessageBytes = 10 * 1024 * 1024
 	smtpServer.MaxRecipients = 10
 	smtpServer.AllowInsecureAuth = true
 

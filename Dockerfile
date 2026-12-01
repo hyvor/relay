@@ -91,6 +91,7 @@ COPY meta/image/prod/run.prod /app/run
 
 RUN useradd -m -s /bin/sh chef \
     && apt-get install -y --no-install-recommends libcap2-bin \
+    && mkdir -p /app/media \
     && chown -R chef:chef /app \
     && mkdir -p /data/caddy && chown -R chef:chef /data/caddy \
     && mkdir -p /config/caddy && chown -R chef:chef /config/caddy \
