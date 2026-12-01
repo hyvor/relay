@@ -6,7 +6,7 @@ framework:
     handler_id: Symfony\Component\HttpFoundation\Session\Storage\Handler\PdoSessionHandler
     name: oidc_session_id
 
-  trusted_proxies: '127.0.0.1,::1,%env(TRUSTED_PROXIES)%'
+  trusted_proxies: '%env(TRUSTED_PROXIES)%'
 
   #esi: true
   #fragments: true

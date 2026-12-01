@@ -16,7 +16,7 @@ import (
 func TestLocalApiUrl(t *testing.T) {
 	os.Unsetenv("GO_SYMFONY_URL")
 	url1 := getSymfonyUrl("/api/local/test-endpoint")
-	assert.Equal(t, "http://localhost:80/api/local/test-endpoint", url1)
+	assert.Equal(t, "http://127.0.0.1:80/api/local/test-endpoint", url1)
 
 	os.Setenv("GO_SYMFONY_URL", "http://example.com")
 	url2 := getSymfonyUrl("/api/local/another-endpoint")
