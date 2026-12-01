@@ -7,7 +7,13 @@ use App\Api\Console\Object\DomainObject;
 use App\Service\App\Validator\DkimPrivateKeyValidator;
 use App\Service\Domain\Dkim;
 use App\Service\Domain\DomainService;
+use App\Service\Cloud\ResourceLimitListener;
 use App\Service\Domain\Event\DomainCreatedEvent;
+use App\Service\Domain\Event\DomainCreatingEvent;
+use Hyvor\Internal\Billing\BillingFake;
+use Hyvor\Internal\Billing\License\RelayLicense;
+use Hyvor\Internal\Billing\License\Resolved\ResolvedLicense;
+use Hyvor\Internal\Billing\License\Resolved\ResolvedLicenseType;
 use App\Tests\Case\WebTestCase;
 use App\Tests\Factory\DomainFactory;
 use App\Tests\Factory\ProjectFactory;
@@ -18,6 +24,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 #[CoversClass(DomainService::class)]
 #[CoversClass(DomainObject::class)]
 #[CoversClass(DomainCreatedEvent::class)]
+#[CoversClass(DomainCreatingEvent::class)]
+#[CoversClass(ResourceLimitListener::class)]
 #[CoversClass(DkimPrivateKeyValidator::class)]
 class CreateDomainTest extends WebTestCase
 {
@@ -187,4 +195,37 @@ class CreateDomainTest extends WebTestCase
 
     }
 
+
+    private function setDomainLimit(int $limit): void
+    {
+        /** @var BillingFake $billing */
+        $billing = $this->container->get(BillingFake::class);
+        $billing->setLicenses([
+            1 => new ResolvedLicense(
+                ResolvedLicenseType::SUBSCRIPTION,
+                RelayLicense::fromArray(['domains' => $limit])
+            ),
+        ]);
+    }
+
+    public function test_cloud_fails_when_domain_limit_reached(): void
+    {
+        $this->setEnvVar('DEPLOYMENT', 'cloud');
+        $this->setDomainLimit(1);
+
+        // domains of other projects of the same organization count
+        DomainFactory::createOne(['project' => ProjectFactory::createOne(['organization_id' => 1])]);
+        $project = ProjectFactory::createOne(['organization_id' => 1]);
+
+        $this->consoleApi($project, 'POST', '/domains', ['domain' => 'example.com']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $message = $this->getJson()['message'];
+        $this->assertIsString($message);
+        $this->assertStringContainsString('maximum number of domains (1)', $message);
+
+        $this->getEd()->assertDispatched(DomainCreatingEvent::class);
+        $this->getEd()->assertNotDispatched(DomainCreatedEvent::class);
+        $this->assertSame(1, DomainFactory::count());
+    }
 }

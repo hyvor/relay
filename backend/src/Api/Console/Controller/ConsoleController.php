@@ -90,8 +90,10 @@ class ConsoleController extends AbstractController
                 // the console works without it. limits are enforced by the backend anyway
             }
 
-            // fixme: we don't need email usage here. only projects and domains
-            $usage = $this->usageService->getUsage($org->id);
+            $usage = [
+                'projects' => $this->usageService->getProjectsUsage($org->id),
+                'domains' => $this->usageService->getDomainsUsage($org->id),
+            ];
         }
 
         $this->logger->info('Console initialized', [

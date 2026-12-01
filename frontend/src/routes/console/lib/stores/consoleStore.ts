@@ -11,7 +11,6 @@ export const resolvedLicenseStore = writable<ResolvedLicense | null>(null);
 
 // usage of the current organization from /init (cloud only). limits come from the license
 export interface OrgUsage {
-	emails: number;
 	projects: number;
 	domains: number;
 }
