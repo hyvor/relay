@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import {
 		Button,
+		Callout,
 		FormControl,
 		Loader,
 		Radio,
@@ -17,8 +18,11 @@
 		getProjectUsers,
 		setCurrentProjectUser
 	} from '../lib/stores/projectStore.svelte';
+	import IconExclamationCircle from '@hyvor/icons/IconExclamationCircle';
+	import { getAppConfig, orgLimitsStore, updateOrgUsage } from '../lib/stores/consoleStore';
 	import {
 		ResourceCreator,
+		UpgradeModal,
 		type CloudContextOrganization,
 		getCloudContext
 	} from '@hyvor/design/cloud';
@@ -29,6 +33,14 @@
 	let nameError: string | null = $state(null);
 
 	let isCreating = $state(false);
+	let showUpgrade = $state(false);
+
+	const projectLimitReached = $derived(
+		getAppConfig().deployment === 'cloud' &&
+			$orgLimitsStore !== null &&
+			$orgLimitsStore.projects >= 0 &&
+			$orgLimitsStore.projects_used >= $orgLimitsStore.projects
+	);
 	let cloudContext = getCloudContext();
 	let projectUsers = getProjectUsers();
 
@@ -47,6 +59,10 @@
 	}
 
 	async function handleCreate(organization: CloudContextOrganization) {
+		if (projectLimitReached) {
+			return false;
+		}
+
 		let valid = true;
 		if (name.trim() === '') {
 			nameError = 'Name is required';
@@ -62,6 +78,7 @@
 		createProject(name, sendType)
 			.then((res) => {
 				toast.success('Project created successfully');
+				updateOrgUsage('projects', 1);
 				addProjectUser(res.project_user);
 				setCurrentProjectUser(res.project_user);
 				goto('/console/' + res.project.id);
@@ -83,8 +100,28 @@
 	cta="Create Project"
 	onback={handleBack}
 	oncreate={handleCreate}
-	ctaDisabled={name.trim() === ''}
+	ctaDisabled={projectLimitReached || name.trim() === ''}
 >
+	{#if projectLimitReached}
+		<div class="limit-reached">
+			<Callout type="warning">
+				{#snippet icon()}
+					<IconExclamationCircle />
+				{/snippet}
+				{#snippet title()}
+					<div>Project limit reached</div>
+				{/snippet}
+				<div>
+					Your organization has reached the maximum number of projects ({$orgLimitsStore?.projects})
+					allowed in your plan. Upgrade your plan to create a new project.
+				</div>
+				<div class="actions">
+					<Button size="small" on:click={() => (showUpgrade = true)}>Upgrade</Button>
+				</div>
+			</Callout>
+		</div>
+	{/if}
+
 	<SplitControl label="Name" caption="Simply to identify it later." column>
 		<FormControl>
 			<TextInput
@@ -131,7 +168,19 @@
 	</SplitControl>
 </ResourceCreator>
 
+{#if showUpgrade}
+	<UpgradeModal bind:show={showUpgrade} focus="projects" />
+{/if}
+
 <style>
+	.limit-reached {
+		margin-bottom: 20px;
+	}
+
+	.actions {
+		margin-top: 10px;
+	}
+
 	.type-wrap :global(label) {
 		height: initial;
 	}

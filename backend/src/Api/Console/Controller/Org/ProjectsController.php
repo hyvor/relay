@@ -5,7 +5,9 @@ namespace App\Api\Console\Controller\Org;
 use App\Api\Console\Input\CreateProjectInput;
 use App\Api\Console\Object\ProjectObject;
 use App\Api\Console\Object\ProjectUserObject;
+use App\Service\Project\Exception\ProjectCreationNotAllowedException;
 use App\Service\Project\ProjectService;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ConsoleAuthResults;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\OrgEndpoint;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
@@ -42,13 +44,17 @@ class ProjectsController extends AbstractController
         $organizationId = $consoleAuth->getOrganizationId();
         $user = $consoleAuth->getNullableUser();
 
-        $newProject = $this->projectService->createProject(
-            $organizationId,
-            $input->name,
-            $input->send_type,
-            userId: $user?->id,
-            createdBySource: $consoleAuth->getSourceString(),
-        );
+        try {
+            $newProject = $this->projectService->createProject(
+                $organizationId,
+                $input->name,
+                $input->send_type,
+                userId: $user?->id,
+                createdBySource: $consoleAuth->getSourceString(),
+            );
+        } catch (ProjectCreationNotAllowedException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage());
+        }
 
         return $this->json([
             'project' => new ProjectObject($newProject['project']),

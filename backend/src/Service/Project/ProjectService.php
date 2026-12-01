@@ -8,6 +8,7 @@ use App\Entity\ProjectUser;
 use App\Entity\Type\ProjectSendType;
 use App\Service\Project\Dto\UpdateProjectDto;
 use App\Service\Project\Event\ProjectCreatingEvent;
+use App\Service\Project\Exception\ProjectCreationNotAllowedException;
 use App\Service\ProjectUser\ProjectUserService;
 use Doctrine\ORM\EntityManagerInterface;
 use Hyvor\Internal\Bundle\Comms\CommsInterface;
@@ -123,6 +124,7 @@ class ProjectService
      *     project: Project,
      *     projectUser: ($userId is null ? null : ProjectUser)
      * }
+     * @throws ProjectCreationNotAllowedException
      */
     public function createProject(
         int $organizationId,
@@ -132,7 +134,12 @@ class ProjectService
         bool $isSystemProject = false,
         ?string $createdBySource = null,
     ): array {
-        $this->ed->dispatch(new ProjectCreatingEvent($userId));
+        $creatingEvent = new ProjectCreatingEvent($userId, $organizationId, $isSystemProject);
+        $this->ed->dispatch($creatingEvent);
+
+        if ($creatingEvent->error !== null) {
+            throw new ProjectCreationNotAllowedException($creatingEvent->error);
+        }
 
         return $this->em->wrapInTransaction(function () use (
             $organizationId,

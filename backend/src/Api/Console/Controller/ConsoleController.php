@@ -8,7 +8,10 @@ use App\Api\Console\Object\ProjectUserObject;
 use App\Entity\Project;
 use App\Entity\Type\WebhooksEventEnum;
 use App\Service\App\Config;
+use App\Service\Cloud\Billing\LicenseService;
+use App\Service\Cloud\Billing\UsageService;
 use App\Service\Cloud\SendRestrictionService;
+use Hyvor\Internal\Bundle\Comms\Exception\CommsApiFailedException;
 use App\Service\Instance\InstanceService;
 use App\Entity\Type\KycStatus;
 use App\Service\Kyc\KycService;
@@ -36,6 +39,8 @@ class ConsoleController extends AbstractController
         private AuthInterface $auth,
         private KycService $kycService,
         private SendRestrictionService $sendRestrictionService,
+        private LicenseService $licenseService,
+        private UsageService $usageService,
     ) {}
 
     #[Route('/init', methods: 'GET')]
@@ -74,6 +79,21 @@ class ConsoleController extends AbstractController
             $kycStatus = $active?->getStatus() === KycStatus::APPROVED
                 ? KycStatus::APPROVED->value
                 : $this->kycService->getCurrentByOrganizationId($org->id)?->getStatus()->value;
+        }
+
+        $resolvedLicense = null;
+        $usage = null;
+        if ($org && $this->internalConfig->getDeployment()->isCloud()) {
+            try {
+                $resolvedLicense = $this->licenseService->getCachedLicense($org->id);
+            } catch (CommsApiFailedException) {
+                // the console works without it. limits are enforced by the backend anyway
+            }
+
+            $usage = [
+                'projects' => $this->usageService->getProjectsUsage($org->id),
+                'domains' => $this->usageService->getDomainsUsage($org->id),
+            ];
         }
 
         $this->logger->info('Console initialized', [
@@ -115,6 +135,8 @@ class ConsoleController extends AbstractController
             ],
             'organization' => $org,
             'kyc_status' => $kycStatus,
+            'resolved_license' => $resolvedLicense,
+            'usage' => $usage,
         ]);
     }
 

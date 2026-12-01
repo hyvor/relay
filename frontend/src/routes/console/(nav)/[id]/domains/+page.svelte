@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Button, TextInput, toast, IconButton, Modal, Loader } from '@hyvor/design/components';
+	import { UsageLimit } from '@hyvor/design/cloud';
+	import { getAppConfig, orgLimitsStore, updateOrgUsage } from '../../../lib/stores/consoleStore';
 	import IconPlus from '@hyvor/icons/IconPlus';
 	import IconX from '@hyvor/icons/IconX';
 	import SingleBox from '../../../@components/content/SingleBox.svelte';
@@ -24,6 +26,13 @@
 	let domainSearchVal = $state('');
 	let domainSearch = $state('');
 	let hasMore = $state(true);
+
+	const domainLimitReached = $derived(
+		getAppConfig().deployment === 'cloud' &&
+			$orgLimitsStore !== null &&
+			$orgLimitsStore.domains >= 0 &&
+			$orgLimitsStore.domains_used >= $orgLimitsStore.domains
+	);
 
 	const LIMIT = 50;
 	let offset = $state(0);
@@ -97,6 +106,7 @@
 	}
 
 	function handleDomainCreated(domain: Domain) {
+		updateOrgUsage('domains', 1);
 		loadDomains(true);
 		showCreateModal = false;
 		selectedDomain = domain;
@@ -125,6 +135,7 @@
 		deleteDomain(domainId)
 			.then(() => {
 				toast.success('Domain deleted');
+				updateOrgUsage('domains', -1);
 				domains = domains.filter((d) => d.id !== domainId);
 			})
 			.catch((error) => {
@@ -202,10 +213,21 @@
 			</div>
 		</div>
 
+		{#if $orgLimitsStore && getAppConfig().deployment === 'cloud'}
+			<UsageLimit
+				used={$orgLimitsStore.domains_used}
+				limit={$orgLimitsStore.domains}
+				focus="domains"
+				label="Domains"
+				buttonText="Upgrade"
+				modalTitle="Upgrade your plan"
+			/>
+		{/if}
+
 		<Button
 			variant="fill"
 			on:click={() => (showCreateModal = true)}
-			disabled={cant('domains.write')}
+			disabled={cant('domains.write') || domainLimitReached}
 		>
 			<IconPlus size={16} />
 			Create Domain

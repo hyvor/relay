@@ -13,6 +13,7 @@ use App\Entity\Type\DomainStatus;
 use App\Service\Domain\DomainService;
 use App\Service\Domain\DomainStatusService;
 use App\Service\Domain\Exception\DkimVerificationFailedException;
+use App\Service\Domain\Exception\DomainCreationNotAllowedException;
 use App\Service\Domain\Exception\DomainDeletionFailedException;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
@@ -22,6 +23,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
+use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 use Symfony\Component\Routing\Attribute\Route;
 
 class DomainsController extends AbstractController
@@ -85,12 +87,16 @@ class DomainsController extends AbstractController
             throw new BadRequestHttpException('Domain already exists');
         }
 
-        $domain = $this->domainService->createDomain(
-            $project,
-            $createInput->domain,
-            $createInput->dkim_selector,
-            customDkimPrivateKey: $createInput->dkim_private_key,
-        );
+        try {
+            $domain = $this->domainService->createDomain(
+                $project,
+                $createInput->domain,
+                $createInput->dkim_selector,
+                customDkimPrivateKey: $createInput->dkim_private_key,
+            );
+        } catch (DomainCreationNotAllowedException $e) {
+            throw new UnprocessableEntityHttpException($e->getMessage());
+        }
 
         return new JsonResponse(new DomainObject($domain));
     }

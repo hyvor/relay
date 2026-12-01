@@ -16,7 +16,6 @@
 		InputGroup,
 		Radio,
 		Checkbox
-
 	} from '@hyvor/design/components';
 	import SingleBox from '../../@components/content/SingleBox.svelte';
 	import CardCollector from './CardCollector.svelte';
@@ -126,10 +125,10 @@
 				? 'Update your details before resubmitting'
 				: null
 			: !cardAdded
-			? 'Save your card to proceed'
-			: formUnchanged
-				? 'Update your details before resubmitting'
-				: null
+				? 'Save your card to proceed'
+				: formUnchanged
+					? 'Update your details before resubmitting'
+					: null
 	);
 
 	function fillForm(kyc: Kyc) {
@@ -226,7 +225,8 @@
 		if (!website.trim()) {
 			errors.website = 'Website is required';
 		} else if (!/^https?:\/\/.+/i.test(website.trim())) {
-			errors.website = 'Enter a valid website starting with http:// or https://, e.g. https://example.com';
+			errors.website =
+				'Enter a valid website starting with http:// or https://, e.g. https://example.com';
 		}
 
 		if (!email.trim()) {
@@ -294,6 +294,8 @@
 			.then((res) => {
 				existingKyc = res;
 				toast.success('KYC submitted. We will review your details shortly.');
+
+				currentStep = 1;
 			})
 			.catch((error) => {
 				toast.error(error.message ?? 'Failed to submit KYC');
@@ -316,9 +318,9 @@
 	<div class="top">
 		<h1>KYC Verification</h1>
 		<p class="subtitle">
-			We need a few details about you or your business, along with your payment details, 
-			before you can send emails on Hyvor Relay Cloud. This helps us verify legitimate 
-			senders and prevent misuse of the platform.
+			We need a few details about you or your business, along with your payment details,
+			before you can send emails on Hyvor Relay Cloud. This helps us verify legitimate senders
+			and prevent misuse of the platform.
 		</p>
 	</div>
 
@@ -329,25 +331,25 @@
 			</div>
 		{:else}
 			{#if !isApproved}
-			<div class="steps">
-				<button
-					type="button"
-					class="step"
-					class:active={currentStep === 1}
-					onclick={() => goToStep(1)}
-				>
-					<span class="step-num">1</span>
-					<span class="step-label">Your details</span>
-				</button>
-				<div class="step-connector"></div>
-				<button
-					type="button"
-					class="step"
-					class:active={currentStep === 2}
-					disabled={!existingKyc && !detailsConfirmed}
-					onclick={() => goToStep(2)}
-				>
-											<span class="step-num">2</span>
+				<div class="steps">
+					<button
+						type="button"
+						class="step"
+						class:active={currentStep === 1}
+						onclick={() => goToStep(1)}
+					>
+						<span class="step-num">1</span>
+						<span class="step-label">Your details</span>
+					</button>
+					<div class="step-connector"></div>
+					<button
+						type="button"
+						class="step"
+						class:active={currentStep === 2}
+						disabled={!existingKyc && !detailsConfirmed}
+						onclick={() => goToStep(2)}
+					>
+						<span class="step-num">2</span>
 						<span class="step-label">Choose plan</span>
 					</button>
 					<div class="step-connector"></div>
@@ -361,7 +363,7 @@
 						<span class="step-num">3</span>
 						<span class="step-label">Payment details</span>
 					</button>
-			</div>
+				</div>
 			{/if}
 
 			{#if currentStep === 1 || isApproved}
@@ -375,8 +377,9 @@
 				{:else if existingKyc?.status === 'approved'}
 					<div class="callout-wrap">
 						<Callout type="success">
-							Your KYC has been approved. If any of your details have changed, please update them
-							below and resubmit for review. Thank you for keeping your information up to date.
+							Your KYC has been approved. If any of your details have changed, please
+							update them below and resubmit for review. Thank you for keeping your
+							information up to date.
 						</Callout>
 					</div>
 				{:else if existingKyc?.status === 'rejected'}
@@ -401,20 +404,21 @@
 								<Radio
 									name="account-type"
 									value="individual"
-									bind:group={accountType}
-								>Individual</Radio>
-								<Radio
-									name="account-type"
-									value="business"
-									bind:group={accountType}
-								>Business</Radio>
+									bind:group={accountType}>Individual</Radio
+								>
+								<Radio name="account-type" value="business" bind:group={accountType}
+									>Business</Radio
+								>
 							</span>
 						</InputGroup>
 					</SplitControl>
 
-					<SplitControl 
-						label={(accountType === 'individual' ? 'Full name' : 'Business name') + ' *'} 
-						caption={accountType === 'individual' ? 'Your full legal name' : 'Your company or organization\'s legal name'}
+					<SplitControl
+						label={(accountType === 'individual' ? 'Full name' : 'Business name') +
+							' *'}
+						caption={accountType === 'individual'
+							? 'Your full legal name'
+							: "Your company or organization's legal name"}
 					>
 						<FormControl>
 							<TextInput
@@ -428,7 +432,11 @@
 						</FormControl>
 					</SplitControl>
 
-					<SplitControl label="Country *" caption={'Country of ' + (accountType === 'individual' ? 'residence' : 'incorporation')}>
+					<SplitControl
+						label="Country *"
+						caption={'Country of ' +
+							(accountType === 'individual' ? 'residence' : 'incorporation')}
+					>
 						<FormControl>
 							<Select
 								bind:value={country}
@@ -443,7 +451,12 @@
 						</FormControl>
 					</SplitControl>
 
-					<SplitControl label="Address *" caption={'Your ' + (accountType === 'individual' ? 'residential' : 'business') + ' address'}>
+					<SplitControl
+						label="Address *"
+						caption={'Your ' +
+							(accountType === 'individual' ? 'residential' : 'business') +
+							' address'}
+					>
 						<FormControl>
 							<Textarea
 								bind:value={address}
@@ -457,7 +470,12 @@
 						</FormControl>
 					</SplitControl>
 
-					<SplitControl label="Website *" caption={'Your ' + (accountType === 'individual' ? 'personal' : 'business') + ' website'}>
+					<SplitControl
+						label="Website *"
+						caption={'Your ' +
+							(accountType === 'individual' ? 'personal' : 'business') +
+							' website'}
+					>
 						<FormControl>
 							<TextInput
 								bind:value={website}
@@ -470,7 +488,10 @@
 						</FormControl>
 					</SplitControl>
 
-					<SplitControl label="Contact email *" caption="Who should we contact if there's an issue with your approval or we need more information?">
+					<SplitControl
+						label="Contact email *"
+						caption="Who should we contact if there's an issue with your approval or we need more information?"
+					>
 						<FormControl>
 							<TextInput
 								bind:value={email}
@@ -485,26 +506,35 @@
 					</SplitControl>
 
 					<SplitControl
-						label="Content Ownership *"
-						caption="Who creates and owns the content you send?"
+						label="Email Content *"
+						caption="Who writes the email content you send?"
 					>
 						<FormControl>
 							<div class="option-list">
-									<div class="option">
-										<Checkbox
-											checked={contentOwnership.includes('self')}
-											on:change={() => toggleContentOwnership('self')}
-										>Our team</Checkbox>
-										<p class="option-desc">Our team or trusted partners create and own the email content that we send. E.g., welcome emails, newsletters.</p>
-									</div>
-									<div class="option">
-										<Checkbox
-											checked={contentOwnership.includes('third_party')}
-											on:change={() => toggleContentOwnership('third_party')}
-										>Our clients</Checkbox>
-										<p class="option-desc">Our clients provide the email content. E.g., you work as a newsletter service for your clients.</p>
-									</div>
+								<div class="option">
+									<Checkbox
+										checked={contentOwnership.includes('self')}
+										on:change={() => toggleContentOwnership('self')}
+										>Our team</Checkbox
+									>
+									<p class="option-desc">
+										Our team or trusted partners create and own the email
+										content that we send. E.g., your own welcome emails,
+										newsletters.
+									</p>
 								</div>
+								<div class="option">
+									<Checkbox
+										checked={contentOwnership.includes('third_party')}
+										on:change={() => toggleContentOwnership('third_party')}
+										>Our clients</Checkbox
+									>
+									<p class="option-desc">
+										Our clients provide the email content. E.g., you work as a
+										newsletter platform for your clients.
+									</p>
+								</div>
+							</div>
 							{#if errors.contentOwnership}
 								<Validation state="error">{errors.contentOwnership}</Validation>
 							{/if}
@@ -513,8 +543,9 @@
 						{#if contentOwnership.includes('third_party')}
 							<div class="callout-wrap-top">
 								<Callout type="danger">
-									We are currently not accepting use by third parties outside you or your organization's employees.
-									Please check back later or consider self-hosting Hyvor Relay for other use cases.
+									We are currently not accepting use by third parties outside you
+									or your organization's employees. Please check back later or
+									consider self-hosting Hyvor Relay for other use cases.
 								</Callout>
 							</div>
 						{/if}
@@ -523,58 +554,65 @@
 					<SplitControl label="Sending Type *" caption="Type of emails you plan to send.">
 						<FormControl>
 							<div class="option-list">
-									<div class="option">
-										<Checkbox
-											checked={sendingTransactional}
-											on:change={() => (sendingTransactional = !sendingTransactional)}
-										>Transactional</Checkbox>
-										<p class="option-desc">Emails are sent as part of a transaction or triggered by user actions. E.g., order confirmations, password resets.</p>
-									</div>
-									<div class="option">
-										<Checkbox
-											checked={sendingDistributional}
-											on:change={() => (sendingDistributional = !sendingDistributional)}
-										>Distributional</Checkbox>
-										<p class="option-desc">Emails are sent to a distribution list or multiple recipients for informational purposes. E.g., newsletters, announcements.</p>
-									</div>
+								<div class="option">
+									<Checkbox
+										checked={sendingTransactional}
+										on:change={() =>
+											(sendingTransactional = !sendingTransactional)}
+										>Transactional</Checkbox
+									>
+									<p class="option-desc">
+										Emails are sent as part of a transaction or triggered by
+										user actions. E.g., order confirmations, password resets.
+									</p>
 								</div>
+								<div class="option">
+									<Checkbox
+										checked={sendingDistributional}
+										on:change={() =>
+											(sendingDistributional = !sendingDistributional)}
+										>Distributional</Checkbox
+									>
+									<p class="option-desc">
+										Emails are sent to a distribution list or multiple
+										recipients for informational purposes. E.g., newsletters,
+										announcements.
+									</p>
+								</div>
+							</div>
 							{#if errors.sendingType}
 								<Validation state="error">{errors.sendingType}</Validation>
 							{/if}
 						</FormControl>
 					</SplitControl>
 
-					<SplitControl label="Use case *" caption="Describe your use case for Hyvor Relay">
-
+					<SplitControl
+						label="Use case *"
+						caption="Describe your use case for Hyvor Relay"
+					>
 						{#if sendingDistributional}
 							<div class="callout-wrap-bottom">
 								<Callout type="info">
-									Describe your use case in detail. Include the type of content you'll send (e.g.newsletters, announcements, 
-									marketing campaigns), how recipients opted in to receive emails, your expected sending volume and frequency, 
-									and the platform or application they'll be sent from.
+									Describe your use case in detail. Include the type of content
+									you'll send (e.g.newsletters, announcements, marketing
+									campaigns), how recipients opted in to receive emails, your
+									expected sending volume and frequency, and the platform or
+									application they'll be sent from.
 								</Callout>
 							</div>
 						{/if}
 
-						<Textarea
-							name="use-case"
-							bind:value={useCase}
-							block
-						/>
+						<Textarea name="use-case" bind:value={useCase} block />
 						{#if errors.useCase}
 							<Validation state="error">{errors.useCase}</Validation>
 						{/if}
-
 					</SplitControl>
-
 				</div>
-
-
 			{:else if currentStep === 2}
 				<div class="plans-wrap">
 					<p class="plans-intro">
-						Choose the plan to start with. It will be activated once your KYC is approved
-						and your card will be charged then. You can change your plan later.
+						Choose the plan to start with. It will be activated once your KYC is
+						approved and your card will be charged then. You can change your plan later.
 					</p>
 					<div class="plans">
 						{#each plans as p (p.id)}
@@ -611,9 +649,9 @@
 						<div class="callout-wrap">
 							<Callout type="success">
 								Your KYC has been approved. Your card will be charged automatically
-								for the {selectedPlanName} plan subscription. You may change your plan at <a href="/console/billing">
-									Billing</a> later. You can still update your details and resubmit if
-								anything has changed.
+								for the {selectedPlanName} plan subscription. You may change your plan
+								at <a href="/console/billing"> Billing</a> later. You can still update
+								your details and resubmit if anything has changed.
 							</Callout>
 						</div>
 					{:else if existingKyc?.status === 'pending'}
@@ -627,17 +665,20 @@
 						<div class="callout-wrap">
 							<Callout type="info">
 								Add your payment details below, then submit to complete your KYC
-								verification. Your card will be charged automatically for the {selectedPlanName} 
-									plan once it's approved.
+								verification. Your card will be charged automatically for the {selectedPlanName}
+								plan once it's approved.
 							</Callout>
 						</div>
 					{/if}
 
 					<div class="payment-box">
-						<CardCollector onSuccess={handleCardAdded} onError={handleCardError} bind:cardAdded={cardAdded} />
+						<CardCollector
+							onSuccess={handleCardAdded}
+							onError={handleCardError}
+							bind:cardAdded
+						/>
 					</div>
 				</div>
-
 			{/if}
 		{/if}
 	</div>
@@ -650,9 +691,12 @@
 					<Button
 						color="accent"
 						variant="fill"
-						disabled={saving || formUnchanged || contentOwnership.includes('third_party')}
+						disabled={saving ||
+							formUnchanged ||
+							contentOwnership.includes('third_party')}
 						on:click={handleDetailsSubmit}
-					>{saving ? 'Submitting...' : 'Resubmit KYC'}</Button>
+						>{saving ? 'Submitting...' : 'Resubmit KYC'}</Button
+					>
 				</Tooltip>
 			{:else if currentStep === 1}
 				<span></span>
@@ -660,15 +704,18 @@
 					color="accent"
 					variant="fill"
 					on:click={handleNext}
-					disabled={contentOwnership.includes('third_party')}
-				>Next</Button>
+					disabled={contentOwnership.includes('third_party')}>Next</Button
+				>
 			{:else if currentStep === 2}
 				<Button variant="outline" color="gray" on:click={() => goToStep(1)}>Back</Button>
 				<Button color="accent" variant="fill" on:click={handlePlanNext}>Next</Button>
 			{:else}
 				<Button variant="outline" color="gray" on:click={() => goToStep(2)}>Back</Button>
 				<div class="submit-wrap">
-					<Tooltip text={submitDisabledReason ?? ''} disabled={submitDisabledReason === null}>
+					<Tooltip
+						text={submitDisabledReason ?? ''}
+						disabled={submitDisabledReason === null}
+					>
 						<Button
 							color="accent"
 							variant="fill"
@@ -773,7 +820,7 @@
 	}
 
 	.radio-wrap {
-		display: flex; 
+		display: flex;
 		gap: 3rem;
 	}
 
