@@ -3,14 +3,23 @@
 	import { onMount } from 'svelte';
 	import type { AppConfig, KycStatus, ProjectUser } from './types';
 	import consoleApi from './lib/consoleApi.svelte';
-	import { authOrganizationStore, getAppConfig, kycStatusStore, setAppConfig } from './lib/stores/consoleStore';
+	import {
+		authOrganizationStore,
+		getAppConfig,
+		kycStatusStore,
+		orgUsageStore,
+		resolvedLicenseStore,
+		setAppConfig,
+		type OrgUsage
+	} from './lib/stores/consoleStore';
 	import { setCurrentProjectUser, setProjectUsers } from './lib/stores/projectStore.svelte';
 	import { page } from '$app/state';
 	import {
 		CloudContext,
 		type CloudContextOrganization,
 		type CloudContextUser,
-		HyvorBar
+		HyvorBar,
+		type ResolvedLicense
 	} from '@hyvor/design/cloud';
 	import { goto } from '$app/navigation';
 	import { get } from 'svelte/store';
@@ -26,6 +35,8 @@
 		project_users: ProjectUser[];
 		organization: CloudContextOrganization;
 		kyc_status: KycStatus | null;
+		resolved_license: ResolvedLicense | null;
+		usage: OrgUsage | null;
 	}
 
 	let isLoading = $state(true);
@@ -43,6 +54,8 @@
 				setProjectUsers(res.project_users);
 				authOrganizationStore.set(res.organization);
 				kycStatusStore.set(res.kyc_status ?? null);
+				resolvedLicenseStore.set(res.resolved_license ?? null);
+				orgUsageStore.set(res.usage ?? null);
 
 				function getProjectId(): number | undefined {
 					const projectId = page.params.id;
@@ -94,13 +107,7 @@
 				deployment: getAppConfig().deployment,
 				instance:
 					getAppConfig().deployment === 'cloud' ? getAppConfig().hyvor.instance : '',
-				license: {
-					type: 'none',
-					subscription: null,
-					license: null,
-					trial_ends_at: null,
-					complimentary_licenses: []
-				}, // TODO
+				license: get(resolvedLicenseStore),
 				organization: get(authOrganizationStore),
 				user: getAppConfig().user,
 				callbacks: {

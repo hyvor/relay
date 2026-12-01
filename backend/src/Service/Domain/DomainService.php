@@ -8,6 +8,8 @@ use App\Entity\Type\DomainStatus;
 use App\Repository\DomainRepository;
 use App\Service\Domain\Dto\UpdateDomainDto;
 use App\Service\Domain\Event\DomainCreatedEvent;
+use App\Service\Domain\Event\DomainCreatingEvent;
+use App\Service\Domain\Exception\DomainCreationNotAllowedException;
 use App\Service\Domain\Event\DomainDeletedEvent;
 use App\Service\Domain\Exception\DomainDeletionFailedException;
 use Doctrine\ORM\EntityManagerInterface;
@@ -40,6 +42,9 @@ class DomainService
         return $this->domainRepository->findOneBy(['project' => $project, 'domain' => $domainName]);
     }
 
+    /**
+     * @throws DomainCreationNotAllowedException
+     */
     public function createDomain(
         Project $project,
         string $domainName,
@@ -49,6 +54,15 @@ class DomainService
         bool $flush = true,
         bool $dispatch = true
     ): Domain {
+        if ($dispatch) {
+            $creatingEvent = new DomainCreatingEvent($project, $domainName);
+            $this->eventDispatcher->dispatch($creatingEvent);
+
+            if ($creatingEvent->error !== null) {
+                throw new DomainCreationNotAllowedException($creatingEvent->error);
+            }
+        }
+
         $domain = new Domain();
         $domain->setCreatedAt($this->now());
         $domain->setUpdatedAt($this->now());

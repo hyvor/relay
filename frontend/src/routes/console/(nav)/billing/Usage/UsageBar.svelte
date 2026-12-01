@@ -5,9 +5,16 @@
 	interface Props {
 		name: string;
 		data: Usage;
+		/**
+		 * Usage above the limit is allowed and billed on the next renewal (ex: emails).
+		 * The bar is never shown in red, and the exceeded amount is shown below it.
+		 */
+		overage?: boolean;
 	}
 
-	let { name, data }: Props = $props();
+	let { name, data, overage = false }: Props = $props();
+
+	let exceeded = $derived(overage && data.limit > 0 ? Math.max(0, data.used - data.limit) : 0);
 
 	let isUnlimited = $derived(data.limit === -1);
 	let width = $state('0%');
@@ -23,7 +30,9 @@
 	let limit = $derived(data.limit);
 
 	let color = $derived.by(() => {
-		if (percentage > 99) {
+		if (overage) {
+			return 'var(--accent)';
+		} else if (percentage > 99) {
 			return 'var(--red-dark)';
 		} else if (percentage > 85) {
 			return 'var(--orange-dark)';
@@ -68,6 +77,12 @@
 		<div class="usage-bar-bar">
 			<div class="usage-bar-fill" style:width style:background={color}></div>
 		</div>
+		{#if exceeded > 0}
+			<div class="exceeded">
+				<strong>{exceeded.toLocaleString()}</strong> over your plan's limit. The exceeded amount
+				will be billed on your next renewal.
+			</div>
+		{/if}
 	{/if}
 </div>
 
@@ -107,6 +122,12 @@
 		background: var(--accent);
 		border-radius: 20px;
 		transition: 0.3s width ease-out;
+	}
+
+	.exceeded {
+		color: var(--text-light);
+		font-size: 12px;
+		margin: -8px 0 15px;
 	}
 
 	.feature-not-included {

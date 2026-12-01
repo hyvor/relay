@@ -11,6 +11,7 @@
 		display: flex;
 		flex-direction: column;
 		--padding-x: 25px;
+		min-height: 0;
 	}
 	.inner {
 		display: flex;

@@ -25,7 +25,7 @@
 	<Loader padding={100} block />
 {:else if usage}
 	<div class="usage">
-		<UsageBar name="Emails (this month)" data={usage.emails} />
+		<UsageBar name="Emails (this month)" data={usage.emails} overage />
 		<UsageBar name="Projects" data={usage.projects} />
 		<UsageBar name="Domains" data={usage.domains} />
 	</div>
