@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"log/slog"
+	"regexp"
 	"strings"
 
+	smtp "github.com/emersion/go-smtp"
 	"github.com/hyvor/relay/worker/bounceparse"
 	"github.com/hyvor/relay/worker/smtp_interface"
 )
@@ -183,7 +186,11 @@ func forwardEmailToApi(
 
 	if err != nil {
 		logger.Error("Unable to forward incoming email to API", "error", err.Error())
-		return err
+		return &smtp.SMTPError{
+			Code:         554,
+			EnhancedCode: smtp.EnhancedCode{5, 0, 0},
+			Message:      apiErrorMessage(err),
+		}
 	}
 
 	metrics.incomingEmailsTotal.WithLabelValues("send").Inc()
@@ -196,4 +203,15 @@ func forwardEmailToApi(
 
 	return nil
 
+}
+
+var apiErrorMessageRegex = regexp.MustCompile(`"message":("(?:[^"\\]|\\.)*")`)
+
+func apiErrorMessage(err error) string {
+	var message string
+	match := apiErrorMessageRegex.FindStringSubmatch(err.Error())
+	if match == nil || json.Unmarshal([]byte(match[1]), &message) != nil {
+		return "Message rejected"
+	}
+	return message
 }
