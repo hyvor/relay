@@ -26,7 +26,9 @@ use App\Tests\Factory\ProjectFactory;
 use App\Tests\Factory\SendAttemptFactory;
 use App\Tests\Factory\SendAttemptRecipientFactory;
 use App\Tests\Factory\SendFactory;
+use App\Tests\Factory\SendFeedbackFactory;
 use App\Tests\Factory\SendRecipientFactory;
+use App\Tests\Factory\SuppressionFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 
 #[CoversClass(LocalController::class)]
@@ -130,17 +132,21 @@ class IncomingComplaintTest extends WebTestCase
         $send = SendFactory::createOne(['project' => $project]);
         $recipient = SendRecipientFactory::createOne([
             'send' => $send,
-            'address' => 'spammer@example.net'
+            'address' => 'spammer@example.net',
+            'status' => SendRecipientStatus::COMPLAINED,
         ]);
 
-        $payload = $this->complaintPayload($send, 'spammer@example.net');
+        SendFeedbackFactory::createOne([
+            'type' => SendFeedbackType::COMPLAINT,
+            'sendRecipient' => $recipient,
+        ]);
+        SuppressionFactory::createOne([
+            'project' => $project,
+            'email' => 'spammer@example.net',
+            'reason' => SuppressionReason::COMPLAINT,
+        ]);
 
-        $this->client->disableReboot();
-
-        $response = $this->localApi('POST', '/incoming', $payload);
-        $this->assertResponseStatusCodeSame(200, $response);
-
-        $response = $this->localApi('POST', '/incoming', $payload);
+        $response = $this->localApi('POST', '/incoming', $this->complaintPayload($send, 'spammer@example.net'));
         $this->assertResponseStatusCodeSame(200, $response);
 
         $feedback = $this->em->getRepository(SendFeedback::class)->findBy(['send_recipient' => $recipient]);
