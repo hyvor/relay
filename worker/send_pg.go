@@ -285,14 +285,19 @@ func (b *SendTransaction) RecordAttempt(
 }
 
 func (b *SendTransaction) RequeueSend(sendId int, tryCount int) error {
+	return b.RequeueSendAfter(sendId, getSendAfterInterval(tryCount))
+}
+
+// RequeueSendAfter requeues the send after the given Postgres interval (ex: "20 seconds")
+func (b *SendTransaction) RequeueSendAfter(sendId int, interval string) error {
 	_, err := b.tx.ExecContext(b.ctx, `
 		UPDATE sends
 		SET 
 			queued = true, 
-			send_after = NOW() + INTERVAL '`+getSendAfterInterval(tryCount)+`',
+			send_after = NOW() + $2::interval,
 			updated_at = NOW()
 		WHERE id = $1
-	`, sendId)
+	`, sendId, interval)
 
 	if err != nil {
 		return err
