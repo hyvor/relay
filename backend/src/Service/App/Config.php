@@ -31,9 +31,9 @@ class Config
         #[Autowire('%env(GO_HOST)%')]
         private ?string $goHost = null,
 
-        // Cloud only
-        #[Autowire('%env(string:SIMULATOR_DOMAIN)%')]
-        private string $simulatorDomain = 'simulator.relay.hyvor.com',
+        /** ************************ CLOUD ONLY ************************ */
+        #[Autowire('%env(SIMULATOR_DOMAIN)%')]
+        private string $simulatorDomain = '',
     ) {}
 
     public function getAppVersion(): string
