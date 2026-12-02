@@ -15,7 +15,8 @@
 		Tooltip,
 		InputGroup,
 		Radio,
-		Checkbox
+		Checkbox,
+		Tag
 	} from '@hyvor/design/components';
 	import SingleBox from '../../@components/content/SingleBox.svelte';
 	import CardCollector from './CardCollector.svelte';
@@ -32,11 +33,18 @@
 
 	let currentStep = $state<1 | 2 | 3>(1);
 
-	const plans: { id: KycPlan; name: string; price: number; features: string[] }[] = [
+	const plans: {
+		id: KycPlan;
+		name: string;
+		price: number;
+		earlyAccessPrice: number;
+		features: string[];
+	}[] = [
 		{
 			id: 'starter',
 			name: 'Starter',
 			price: 30,
+			earlyAccessPrice: 20,
 			features: [
 				'150,000 emails / month',
 				'3 projects',
@@ -49,6 +57,7 @@
 			id: 'pro',
 			name: 'Pro',
 			price: 90,
+			earlyAccessPrice: 60,
 			features: [
 				'900,000 emails / month',
 				'5 projects',
@@ -614,6 +623,12 @@
 						Choose the plan to start with. It will be activated once your KYC is
 						approved and your card will be charged then. You can change your plan later.
 					</p>
+					<div class="callout-wrap">
+						<Callout type="info">
+							Early access pricing is available until 31 January 2027. If you
+							subscribe during early access, you keep the plan price indefinitely.
+						</Callout>
+					</div>
 					<div class="plans">
 						{#each plans as p (p.id)}
 							<button
@@ -622,8 +637,14 @@
 								class:selected={plan === p.id}
 								onclick={() => (plan = p.id)}
 							>
-								<div class="plan-name">{p.name}</div>
-								<div class="plan-price">€{p.price}<span> / month</span></div>
+								<div class="plan-name">
+									{p.name}
+									<Tag size="small" color="accent">Early access</Tag>
+								</div>
+								<div class="plan-price">
+									<span class="old-price">€{p.price}</span>
+									€{p.earlyAccessPrice}<span> / month</span>
+								</div>
 								<ul>
 									{#each p.features as feature}
 										<li>{feature}</li>
@@ -905,6 +926,11 @@
 		font-size: 13px;
 		font-weight: 400;
 		color: var(--text-light);
+	}
+
+	.plan-price .old-price {
+		font-size: 18px;
+		text-decoration: line-through;
 	}
 
 	.plan ul {
