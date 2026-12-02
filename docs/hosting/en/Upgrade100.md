@@ -1,8 +1,8 @@
-# Upgrading to 0.1.0
+# Upgrading to 1.0.0
 
 ## Required: Configuration for email content storage
 
-Starting from version 0.1.0, email contents are no longer saved in the database. Without the following changes, **email content will not survive container restarts**. We made this change because storing email contents in the database became a bottleneck for storage and scalability. A dedicated storage like S3 can handle that better. For most small deployments, we also support storing email contents in the local filesystem, without having to set up S3.
+Starting from version 1.0.0, email contents are no longer saved in the database. Without the following changes, **email content will not survive container restarts**. We made this change because storing email contents in the database became a bottleneck for storage and scalability. A dedicated storage like S3 can handle that better. For most small deployments, we also support storing email contents in the local filesystem, without having to set up S3.
 
 By default, email contents will be saved in the `/app/media` directory within the container. You can either configure a Docker volume to persist the contents or configure an external S3 bucket to store the contents.
 
@@ -43,7 +43,10 @@ S3_BUCKET=
 
 ---
 
-## Other Changes in 0.1.0
+## Other Changes in 1.0.0
 
-- API keys require specifying allowed IP addresses / CIDR ranges if the `sends.send` scope is used. Previously, it rejected ranges that were too broad. Since 0.1.0, it will allow broader ranges with a warning instead. This allows use cases where broad ranges are necessary, such as calling Hyvor Relay from an edge network server.
+- API keys require specifying allowed IP addresses / CIDR ranges if the `sends.send` scope is used. Previously, it rejected ranges that were too broad. Since 1.0.0, it will allow broader ranges with a warning instead. This allows use cases where broad ranges are necessary, such as calling Hyvor Relay from an edge network server.
 - 1:1 [NAT configuration](/hosting/setup#nat) is now supported to run Hyvor Relay behind a private network.
+- `debug_incoming_emails` records are cleared after 30 days.
+- Stats dashboard for monitoring in sudo
+- [and more](https://github.com/hyvor/relay/releases/tag/1.0.0)
