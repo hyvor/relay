@@ -105,7 +105,7 @@ class SendEmailCloudTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(400);
         $this->assertSame(
-            'Emails can only be sent to @simulator.relay.hyvor.com or members of your organization until your KYC is approved and your subscription is active',
+            'Until your KYC is approved and your subscription is active, emails can only be sent to @simulator.relay.hyvor.com, your verified domains, or members of your organization',
             $this->getJson()['message']
         );
     }
@@ -135,6 +135,109 @@ class SendEmailCloudTest extends WebTestCase
         $this->consoleApi($project, "POST", "/sends", data: [
             'from' => 'test@hyvor.com',
             'to' => 'test@example.com',
+            'body_text' => 'Test email',
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function test_allows_sending_to_verified_domains_of_the_project_without_kyc(): void
+    {
+        $project = $this->createProject();
+        DomainFactory::createOne([
+            'project' => $project,
+            'domain' => 'example.org',
+            'status' => DomainStatus::WARNING,
+        ]);
+
+        $this->consoleApi($project, "POST", "/sends", data: [
+            'from' => 'test@hyvor.com',
+            'to' => 'anyone@hyvor.com',
+            'cc' => 'someone@Example.ORG',
+            'bcc' => 'accept@simulator.relay.hyvor.com',
+            'body_text' => 'Test email',
+        ]);
+
+        $this->assertResponseStatusCodeSame(200);
+    }
+
+    public function test_allows_sending_to_verified_domains_of_the_project_during_trial(): void
+    {
+        $project = $this->createProject();
+        KycFactory::createOne(['organization_id' => 1, 'status' => KycStatus::APPROVED]);
+        $this->fakeLicense(ResolvedLicenseType::TRIAL);
+
+        $this->consoleApi($project, "POST", "/sends", data: [
+            'from' => 'test@hyvor.com',
+            'to' => 'anyone@hyvor.com',
+            'body_text' => 'Test email',
+        ]);
+
+        $this->assertResponseStatusCodeSame(200);
+    }
+
+    #[TestWith([DomainStatus::PENDING])]
+    #[TestWith([DomainStatus::SUSPENDED])]
+    public function test_does_not_allow_sending_to_unverified_domains_of_the_project_without_kyc(
+        DomainStatus $status
+    ): void {
+        $project = $this->createProject();
+        DomainFactory::createOne([
+            'project' => $project,
+            'domain' => 'unverified.com',
+            'status' => $status,
+        ]);
+
+        $this->consoleApi($project, "POST", "/sends", data: [
+            'from' => 'test@hyvor.com',
+            'to' => 'someone@unverified.com',
+            'body_text' => 'Test email',
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function test_does_not_allow_sending_to_verified_domains_of_other_projects_without_kyc(): void
+    {
+        $project = $this->createProject();
+        $otherProject = ProjectFactory::createOne();
+        DomainFactory::createOne([
+            'project' => $otherProject,
+            'domain' => 'other.com',
+            'status' => DomainStatus::ACTIVE,
+        ]);
+
+        $this->consoleApi($project, "POST", "/sends", data: [
+            'from' => 'test@hyvor.com',
+            'to' => 'someone@other.com',
+            'body_text' => 'Test email',
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function test_does_not_allow_sending_to_subdomains_of_verified_domains_without_kyc(): void
+    {
+        $project = $this->createProject();
+
+        $this->consoleApi($project, "POST", "/sends", data: [
+            'from' => 'test@hyvor.com',
+            'to' => 'someone@sub.hyvor.com',
+            'body_text' => 'Test email',
+        ]);
+
+        $this->assertResponseStatusCodeSame(400);
+    }
+
+    public function test_does_not_allow_sending_when_any_recipient_is_not_allowed_without_kyc(): void
+    {
+        $project = $this->createProject();
+
+        $this->consoleApi($project, "POST", "/sends", data: [
+            'from' => 'test@hyvor.com',
+            'to' => 'anyone@hyvor.com',
+            'cc' => 'accept@simulator.relay.hyvor.com',
+            'bcc' => 'test@example.com',
             'body_text' => 'Test email',
         ]);
 
