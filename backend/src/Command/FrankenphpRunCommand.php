@@ -63,7 +63,7 @@ class FrankenphpRunCommand extends Command
         $process = new Process(
             $cmd,
             env: [
-                'WORKERS' => $currentServer->getApiWorkers(),
+                'WORKERS' => (string) $currentServer->getApiWorkers(),
             ]
         );
 
