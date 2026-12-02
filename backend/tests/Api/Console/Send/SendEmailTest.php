@@ -275,8 +275,8 @@ class SendEmailTest extends WebTestCase
                     "invalid-value" => 123,
                 ],
             ],
-            "headers",
-            "The header value of invalid-value must be a string.",
+            "headers[invalid-value]",
+            "This value should be of type string.",
         ])
     ]
     #[ // headers not allowed
