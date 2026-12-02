@@ -89,10 +89,10 @@ export async function getSections(lang: string): Promise<NavSectionConfig[]> {
               navs: [
             {
               type: "page",
-              slug: "upgrade-0.1.0",
-              name: s.pages.upgrade010,
-              description: s.descriptions.upgrade010,
-              content: await getComponent("Upgrade010"),
+              slug: "upgrade-1.0.0",
+              name: s.pages.upgrade100,
+              description: s.descriptions.upgrade100,
+              content: await getComponent("Upgrade100"),
             },
               ],
             },
