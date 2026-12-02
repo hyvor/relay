@@ -21,8 +21,7 @@ class SuppressionService
         private SuppressionRepository $suppressionRepository,
         private EntityManagerInterface $em,
         private EventDispatcherInterface $eventDispatcher
-    ) {
-    }
+    ) {}
 
     /**
      * @return ArrayCollection<int, Suppression>
@@ -116,9 +115,11 @@ class SuppressionService
 
     public function deleteSuppression(Suppression $suppression): void
     {
+        $suppressionClone = clone $suppression;
+
         $this->em->remove($suppression);
         $this->em->flush();
 
-        $this->eventDispatcher->dispatch(new SuppressionDeletedEvent($suppression));
+        $this->eventDispatcher->dispatch(new SuppressionDeletedEvent($suppressionClone));
     }
 }
