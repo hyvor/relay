@@ -101,6 +101,8 @@ RUN useradd -m -s /bin/sh chef \
 
 USER chef
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s CMD curl -f http://127.0.0.1:80/api/health || exit 1
+
 EXPOSE 80
 EXPOSE 443
 EXPOSE 25
