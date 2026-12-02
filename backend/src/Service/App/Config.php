@@ -30,6 +30,10 @@ class Config
         // usually only needed in DEV where Go is not running on localhost
         #[Autowire('%env(GO_HOST)%')]
         private ?string $goHost = null,
+
+        /** ************************ CLOUD ONLY ************************ */
+        #[Autowire('%env(SIMULATOR_DOMAIN)%')]
+        private string $simulatorDomain = '',
     ) {}
 
     public function getAppVersion(): string
@@ -76,6 +80,11 @@ class Config
     public function getGoHost(): ?string
     {
         return $this->goHost;
+    }
+
+    public function getSimulatorDomain(): string
+    {
+        return strtolower(trim($this->simulatorDomain));
     }
 
 }

@@ -79,6 +79,19 @@ class SendEmailCloudTest extends WebTestCase
         $this->assertResponseStatusCodeSame(200);
     }
 
+    public function test_allows_sending_to_simulator_with_mixed_case_domain_without_kyc(): void
+    {
+        $project = $this->createProject();
+
+        $this->consoleApi($project, "POST", "/sends", data: [
+            'from' => 'test@hyvor.com',
+            'to' => 'accept@Simulator.Relay.Hyvor.com',
+            'body_text' => 'Test email',
+        ]);
+
+        $this->assertResponseStatusCodeSame(200);
+    }
+
     public function test_does_not_allow_sending_to_others_without_kyc(): void
     {
         $project = $this->createProject();
