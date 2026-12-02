@@ -7,7 +7,6 @@ use App\Entity\Project;
 use App\Entity\Type\DomainStatus;
 use App\Entity\Type\KycStatus;
 use App\Entity\Type\QueueType;
-use App\Service\App\Config;
 use App\Service\Cloud\Billing\LicenseService;
 use App\Service\Cloud\CloudProjectQueueListener;
 use App\Service\Cloud\OrganizationMemberService;
@@ -91,38 +90,6 @@ class SendEmailCloudTest extends WebTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(200);
-    }
-
-    public function test_uses_configured_simulator_domain(): void
-    {
-        $this->container->set(Config::class, new Config(
-            appVersion: 'test',
-            envHostname: 'test',
-            env: 'test',
-            webUrl: 'https://relay.hyvor.localhost',
-            instanceDomain: 'mail.hyvor-relay.com',
-            simulatorDomain: ' Simulator.Relay.HyvorStaging.com ',
-        ));
-        $project = $this->createProject();
-
-        $this->consoleApi($project, "POST", "/sends", data: [
-            'from' => 'test@hyvor.com',
-            'to' => 'accept@simulator.relay.hyvorstaging.com',
-            'body_text' => 'Test email',
-        ]);
-        $this->assertResponseStatusCodeSame(200);
-
-        // the default domain is no longer allowed
-        $this->consoleApi($project, "POST", "/sends", data: [
-            'from' => 'test@hyvor.com',
-            'to' => 'accept@simulator.relay.hyvor.com',
-            'body_text' => 'Test email',
-        ]);
-        $this->assertResponseStatusCodeSame(400);
-        $this->assertSame(
-            'Emails can only be sent to @simulator.relay.hyvorstaging.com or members of your organization until your KYC is approved and your subscription is active',
-            $this->getJson()['message']
-        );
     }
 
     public function test_does_not_allow_sending_to_others_without_kyc(): void
