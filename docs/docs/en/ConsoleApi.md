@@ -683,12 +683,10 @@ Endpoints:
 	from_address: string;
 	from_name: string | null;
 	subject: string | null;
-	body_html: string | null;
-	body_text: string | null;
-	headers: Record<string, string>;
-	raw: string;
+	size_bytes: number;
     queued: boolean;
     send_after: number;
+	ip_address: string | null;
     recipients: SendRecipient[];
 	attempts: SendAttempt[];
 	feedback: SendFeedback[];
@@ -718,12 +716,12 @@ Endpoints:
 	created_at: number;
 	status: 'accepted' | 'deferred' | 'bounced' | 'failed';
 	try_count: number;
+	domain: string;
 	resolved_mx_hosts: string[];
 	responded_mx_host: string | null;
 	smtp_conversations: Record<string, any>;
 	recipients: SendAttemptRecipient[];
 	duration_ms: number;
-	error: string | null;
         }
     
 ```
@@ -819,6 +817,9 @@ More about <a href="/docs/domains#status">Domain Status</a>.
 	event: string;
 	status: 'pending' | 'delivered' | 'failed';
 	response: string | null;
+	response_code: number | null;
+	try_count: number;
+	request_body: string;
         }
     
 ```
