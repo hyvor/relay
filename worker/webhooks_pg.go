@@ -146,12 +146,12 @@ func getWebhookRetryInterval(currentTry int, currentSuccess bool) string {
 		return "send_after"
 	} else {
 		retryIntervalMap := map[int]string{
-			0: "1 minute",
-			1: "5 minutes",
-			2: "15 minutes",
-			3: "1 hour",
-			4: "4 hours",
-			5: "24 hours",
+			1: "1 minute",
+			2: "5 minutes",
+			3: "15 minutes",
+			4: "1 hour",
+			5: "4 hours",
+			6: "24 hours",
 		}
 		interval, ok := retryIntervalMap[currentTry]
 

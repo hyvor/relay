@@ -70,6 +70,9 @@ Each event below shows the shape of the `payload` field of the
 <a href="#send-recipient-complained">send.recipient.complained</a>
 </li>
 <li>
+<a href="#send-recipient-suppressed">send.recipient.suppressed</a>
+</li>
+<li>
 <a href="#send-recipient-failed">send.recipient.failed</a>
 </li>
 <br />
@@ -165,8 +168,8 @@ sending emails to invalid email addresses, which can harm your sender reputation
 {
 	send: Send;
 	recipient: SendRecipient;
-	attempt: SendAttempt | null;
-	bounce: Bounce;
+	attempt?: SendAttempt; // synchronous bounces
+	bounce?: Bounce; // asynchronous bounces
 }
 ```
 
