@@ -9,6 +9,7 @@ class DomainCreateInput
 {
 
     #[Assert\NotBlank]
+    #[Assert\Hostname(message: 'This is not a valid domain name.', requireTld: true)]
     public string $domain;
 
     #[Assert\Regex(

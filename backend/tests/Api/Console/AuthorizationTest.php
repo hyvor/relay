@@ -312,4 +312,15 @@ class AuthorizationTest extends WebTestCase
         $this->assertSame(AccessType::CLOUD_TOKEN, $authResults->getAccessType());
         $this->assertSame(10, $authResults->getOrganizationId());
     }
+
+    public function test_malformed_bearer_token_returns_403(): void
+    {
+        $this->client->request(
+            'GET',
+            '/api/console/project',
+            server: ['HTTP_AUTHORIZATION' => 'Bearer not-a-real-token'],
+        );
+
+        $this->assertResponseStatusCodeSame(403);
+    }
 }

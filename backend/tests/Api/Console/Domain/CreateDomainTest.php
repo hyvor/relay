@@ -30,6 +30,19 @@ use PHPUnit\Framework\Attributes\TestWith;
 class CreateDomainTest extends WebTestCase
 {
 
+    #[TestWith(['not a domain'])]
+    #[TestWith(['localhost'])]
+    #[TestWith(['-bad.example.com'])]
+    #[TestWith(['exa_mple.com'])]
+    public function test_fails_when_domain_name_is_invalid(string $domain): void
+    {
+        $project = ProjectFactory::createOne();
+
+        $this->consoleApi($project, 'POST', '/domains', ['domain' => $domain]);
+
+        $this->assertResponseStatusCodeSame(422);
+    }
+
     public function test_fails_when_domain_already_exists(): void
     {
         $project = ProjectFactory::createOne();
