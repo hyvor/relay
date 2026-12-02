@@ -61,6 +61,9 @@ class DeleteSuppressionTest extends WebTestCase
         $deliveries = $this->em->getRepository(WebhookDelivery::class)->findAll();
         $this->assertCount(1, $deliveries);
         $body = json_decode($deliveries[0]->getRequestBody(), true);
+        $this->assertIsArray($body);
+        $this->assertIsArray($body['payload']);
+        $this->assertIsArray($body['payload']['suppression']);
         $this->assertSame($suppressionId, $body['payload']['suppression']['id']);
     }
 }
