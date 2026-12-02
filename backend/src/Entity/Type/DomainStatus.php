@@ -2,7 +2,7 @@
 
 namespace App\Entity\Type;
 
-// see https://relay.hyvor.com/docs/domains#status
+// see https://hyvor.com/relay/docs/domains#status
 enum DomainStatus: string
 {
 
