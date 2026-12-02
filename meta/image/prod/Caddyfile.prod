@@ -29,7 +29,7 @@
 	redir / /console{vars.query_suffix} 302
 }
 
-localhost:80, 127.0.0.1:80, {$WEB_URL:http://} {
+127.0.0.1:80, {$WEB_URL:http://} {
 	import marketing_redirects
 
 	# backend
