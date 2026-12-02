@@ -21,8 +21,8 @@
             <div class="send-restricted">
                 <Callout type="warning">
                     Until your <a href="/console/kyc">KYC</a> is approved and your subscription is active,
-                    you can only send emails to members of your organization or to the simulator
-                    (@simulator.relay.hyvor.com).
+                    you can only send to your verified domains, organization members, and
+                    @simulator.relay.hyvor.com.
                 </Callout>
             </div>
         {/if}
