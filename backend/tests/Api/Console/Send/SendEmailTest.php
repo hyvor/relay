@@ -322,7 +322,7 @@ class SendEmailTest extends WebTestCase
                 ]
             ],
             "attachments[0][content]",
-            "This value should be of type string.",
+            "This value should be of type null|string.",
         ])
     ]
     #[ // attachments max limit
