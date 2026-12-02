@@ -1,25 +1,25 @@
 # Hyvor Relay
 
-[Hyvor Relay](https://relay.hyvor.com) is a self-hosted, open-source email API for developers. It uses SMTP to send
+[Hyvor Relay](https://hyvor.com/relay) is a self-hosted, open-source email API for developers. It uses SMTP to send
 emails using your own infrastructure. It is designed to be simple to self-host, easy to manage and observe, and powerful
 enough to send millions of daily emails.
 
 <p align="center">
-  <a href="https://relay.hyvor.com">
+  <a href="https://hyvor.com/relay">
     <img src="https://hyvor.com/img/logo.png" alt="Hyvor Relay Logo" width="130"/>
   </a>
 </p>
 
 <p align="center">
-  <a href="https://relay.hyvor.com">
-    Email API for Developers
+  <a href="https://hyvor.com/relay">
+    Email Sending API
   </a>
     <span> | </span>
-    <a href="https://relay.hyvor.com/hosting">
+    <a href="https://hyvor.com/relay/hosting">
     Self-Hosting Docs
   </a>
     <span> | </span>
-    <a href="https://relay.hyvor.com/docs">
+    <a href="https://hyvor.com/relay/docs">
     Product Docs
   </a>
 </p>
