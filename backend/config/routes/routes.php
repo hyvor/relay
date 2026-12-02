@@ -18,6 +18,9 @@ return static function (RoutingConfigurator $routes): void {
         ->prefix('/api/local')
         ->namePrefix('api_local_');
 
+    // internal API routes
+    $routes->import('@InternalBundle/src/Comms/Controller', 'attribute');
+
     // OIDC routes
     $routes->import('@InternalBundle/src/Controller/OidcController.php', 'attribute')
         ->prefix('/api/oidc')
