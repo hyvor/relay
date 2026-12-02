@@ -188,7 +188,7 @@ export type Webhook = {
 	secret?: string;
 };
 
-export type WebhookDeliveryStatus = 'pending' | 'delivered' | 'failed';
+export type WebhookDeliveryStatus = 'pending' | 'processing' | 'delivered' | 'failed';
 
 export type WebhookDelivery = {
 	id: number;

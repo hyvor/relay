@@ -218,6 +218,9 @@ Endpoints:
 <a href="#get-send-uuid">GET /sends/uuid/:uuid</a> - Get a send by UUID
 </li>
 <li>
+<a href="#get-send-content">GET /sends/uuid/:uuid/content</a> - Get the content of a send
+</li>
+<li>
 <a href="#retry-send">POST /sends/:id/retry</a> - Retry a failed send
 </li>
 </ul>
@@ -233,6 +236,9 @@ Objects:
 </li>
 <li>
 <a href="#send-feedback-object">SendFeedback Object</a>
+</li>
+<li>
+<a href="#send-content-object">SendContent Object</a>
 </li>
 </ul>
 
@@ -274,9 +280,12 @@ type Response = {
     type Request = {
         limit?: number, // Optional. Default is 50
         before_id?: number, // Optional. For pagination: pass the id of the last send in the current list
-        status?: 'queued' | 'processing' | 'accepted' | 'bounced' | 'complained', // Optional. Filter by status
+        status?: 'queued' | 'accepted' | 'deferred' | 'bounced' | 'complained' | 'suppressed' | 'failed', // Optional. Filter by recipient status
         from_search?: string, // Optional. Search from address
-        to_search?: string // Optional. Search to address
+        to_search?: string, // Optional. Search to address
+        subject_search?: string, // Optional. Search subject
+        date_from_search?: string, // Optional. Created on or after this date (e.g. 2026-01-31)
+        date_to_search?: string // Optional. Created on or before this date (e.g. 2026-01-31)
     }
     type Response = Send[]
 ```
@@ -297,6 +306,17 @@ type Response = {
 ```ts
     type Request = {}
     type Response = Send // includes attempts array
+```
+
+<h4 id="get-send-content">Get Send Content</h4>
+
+`GET /sends/uuid/:uuid/content` (scope: **sends.read**)
+
+Returns the stored content (HTML, text, headers, and raw MIME message) of a send.
+
+```ts
+    type Request = {}
+    type Response = SendContent
 ```
 
 <h4 id="retry-send">Retry Send</h4>
@@ -714,7 +734,7 @@ Endpoints:
         interface SendAttempt {
 	id: number;
 	created_at: number;
-	status: 'accepted' | 'deferred' | 'bounced' | 'failed';
+	status: 'accepted' | 'deferred' | 'bounced' | 'partial' | 'failed';
 	try_count: number;
 	domain: string;
 	resolved_mx_hosts: string[];
@@ -754,6 +774,17 @@ interface SendFeedback {
 }
 ```
 
+<h3 id="send-content-object">SendContent Object</h3>
+
+```ts
+interface SendContent {
+	body_html: string | null;
+	body_text: string | null;
+	headers: Record<string, string>;
+	raw: string;
+}
+```
+
 <h3 id="bounce-object">Bounce Object</h3>
 
 ```ts
@@ -782,6 +813,7 @@ interface SendFeedback {
 	created_at: number;
 	domain: string;
 	status: 'pending' | 'active' | 'warning' | 'suspended';
+	status_changed_at: number;
 	dkim_selector: string;
 	dkim_host: string;
 	dkim_public_key: string;
@@ -815,7 +847,7 @@ More about <a href="/docs/domains#status">Domain Status</a>.
 	created_at: number;
 	url: string;
 	event: string;
-	status: 'pending' | 'delivered' | 'failed';
+	status: 'pending' | 'processing' | 'delivered' | 'failed';
 	response: string | null;
 	response_code: number | null;
 	try_count: number;

@@ -22,6 +22,7 @@
 			case 'failed':
 				return 'red';
 			case 'pending':
+			case 'processing':
 				return 'orange';
 			default:
 				return 'default';
