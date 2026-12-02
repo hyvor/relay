@@ -31,5 +31,9 @@
 		"chart.js": "^4.6.2",
 		"dayjs": "^1.11.23",
 		"ipaddr.js": "^2.5.0"
+	},
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
 	}
 }

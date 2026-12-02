@@ -1,8 +1,8 @@
 <script lang="ts">
 	import SingleBox from '../../../@components/content/SingleBox.svelte';
-	import Filters from '$lib/sends/Filters.svelte';
-	import SendsList from '$lib/sends/SendsList.svelte';
-	import { SEND_STATUS_OPTIONS } from '$lib/sends/statusOptions';
+	import Filters from '#lib/sends/Filters.svelte';
+	import SendsList from '#lib/sends/SendsList.svelte';
+	import { SEND_STATUS_OPTIONS } from '#lib/sends/statusOptions.ts';
 	import type { Send, SendRecipientStatus } from '../../../types';
 	import { getSends } from '../../../lib/actions/emailActions';
 	import { emailStore } from '../../../lib/stores/projectStore.svelte';

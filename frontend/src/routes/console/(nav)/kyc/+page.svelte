@@ -115,6 +115,7 @@
 	// true while the user has entered anything that has not been submitted yet
 	const isDirty = $derived.by(() => {
 		if (existingKyc) return !formUnchanged;
+
 		return (
 			name.trim() !== '' ||
 			country !== '' ||
@@ -169,7 +170,8 @@
 		currentStep = step;
 	}
 
-	beforeNavigate(({ cancel, willUnload, to }) => {
+	beforeNavigate(({ cancel, willUnload, to, shallow, type }) => {
+		if (shallow && type === 'goto') return;
 		if (!isDirty) return;
 		if (willUnload) {
 			// triggers the browser's native "leave site?" prompt
@@ -413,11 +415,17 @@
 								<Radio
 									name="account-type"
 									value="individual"
-									bind:group={accountType}>Individual</Radio
+									bind:group={accountType}
 								>
-								<Radio name="account-type" value="business" bind:group={accountType}
-									>Business</Radio
+									Individual
+								</Radio>
+								<Radio
+									name="account-type"
+									value="business"
+									bind:group={accountType}
 								>
+									Business
+								</Radio>
 							</span>
 						</InputGroup>
 					</SplitControl>
@@ -524,8 +532,9 @@
 									<Checkbox
 										checked={contentOwnership.includes('self')}
 										on:change={() => toggleContentOwnership('self')}
-										>Our team</Checkbox
 									>
+										Our team
+									</Checkbox>
 									<p class="option-desc">
 										Our team or trusted partners create and own the email
 										content that we send. E.g., your own welcome emails,
@@ -536,8 +545,9 @@
 									<Checkbox
 										checked={contentOwnership.includes('third_party')}
 										on:change={() => toggleContentOwnership('third_party')}
-										>Our clients</Checkbox
 									>
+										Our clients
+									</Checkbox>
 									<p class="option-desc">
 										Our clients provide the email content. E.g., you work as a
 										newsletter platform for your clients.
@@ -568,8 +578,10 @@
 										checked={sendingTransactional}
 										on:change={() =>
 											(sendingTransactional = !sendingTransactional)}
-										>Transactional</Checkbox
 									>
+										Transactional
+									</Checkbox>
+
 									<p class="option-desc">
 										Emails are sent as part of a transaction or triggered by
 										user actions. E.g., order confirmations, password resets.
@@ -580,8 +592,10 @@
 										checked={sendingDistributional}
 										on:change={() =>
 											(sendingDistributional = !sendingDistributional)}
-										>Distributional</Checkbox
 									>
+										Distributional
+									</Checkbox>
+
 									<p class="option-desc">
 										Emails are sent to a distribution list or multiple
 										recipients for informational purposes. E.g., newsletters,
@@ -716,8 +730,9 @@
 							formUnchanged ||
 							contentOwnership.includes('third_party')}
 						on:click={handleDetailsSubmit}
-						>{saving ? 'Submitting...' : 'Resubmit KYC'}</Button
 					>
+						{saving ? 'Submitting...' : 'Resubmit KYC'}
+					</Button>
 				</Tooltip>
 			{:else if currentStep === 1}
 				<span></span>
@@ -725,8 +740,10 @@
 					color="accent"
 					variant="fill"
 					on:click={handleNext}
-					disabled={contentOwnership.includes('third_party')}>Next</Button
+					disabled={contentOwnership.includes('third_party')}
 				>
+					Next
+				</Button>
 			{:else if currentStep === 2}
 				<Button variant="outline" color="gray" on:click={() => goToStep(1)}>Back</Button>
 				<Button color="accent" variant="fill" on:click={handlePlanNext}>Next</Button>

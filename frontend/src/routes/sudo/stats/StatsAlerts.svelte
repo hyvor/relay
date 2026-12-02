@@ -84,7 +84,11 @@
 	<div class="alerts">
 		{#if alerts.length === 0}
 			<Callout type="success">
-				Everything looks healthy for {periodLabel(period, stats.start_date, stats.end_date)}.
+				Everything looks healthy for {periodLabel(
+					period,
+					stats.start_date,
+					stats.end_date
+				)}.
 			</Callout>
 		{:else}
 			{#each alerts as a}

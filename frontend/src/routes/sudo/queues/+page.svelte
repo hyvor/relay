@@ -38,10 +38,14 @@
 	{:else}
 		<div class="header">
 			<div class="tip">
-				Each email is sent to a queue. An IP address assigned to that queue
-				will process the email. Each project is routed to a transactional or distributional
-				queue based on its type.
-				<a class="docs-link" href="https://hyvor.com/relay/hosting/management#queues" target="_blank">
+				Each email is sent to a queue. An IP address assigned to that queue will process the
+				email. Each project is routed to a transactional or distributional queue based on
+				its type.
+				<a
+					class="docs-link"
+					href="https://hyvor.com/relay/hosting/management#queues"
+					target="_blank"
+				>
 					Docs
 					<IconBoxArrowUpRight size={12} />
 				</a>

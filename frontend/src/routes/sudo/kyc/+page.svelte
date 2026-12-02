@@ -141,7 +141,12 @@
 			>
 				{#snippet end()}
 					{#if orgIdInput.trim() !== ''}
-						<IconButton variant="invisible" color="gray" size={16} on:click={clearOrgId}>
+						<IconButton
+							variant="invisible"
+							color="gray"
+							size={16}
+							on:click={clearOrgId}
+						>
 							<IconX size={12} />
 						</IconButton>
 					{/if}

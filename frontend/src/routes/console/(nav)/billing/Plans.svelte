@@ -10,7 +10,8 @@
 		}
 
 		const script = document.createElement('script');
-		script.src = getAppConfig().hyvor.instance + '/js/billing-component-iframe.js?component=relay';
+		script.src =
+			getAppConfig().hyvor.instance + '/js/billing-component-iframe.js?component=relay';
 		wrap.appendChild(script);
 
 		return () => {

@@ -272,9 +272,9 @@
 									<div class="scope-content">
 										<span class="scope-name">{scope}</span>
 										{#if getScopeDescription(scope)}
-											<span class="scope-description"
-												>{getScopeDescription(scope)}</span
-											>
+											<span class="scope-description">
+												{getScopeDescription(scope)}
+											</span>
 										{/if}
 									</div>
 								</Checkbox>

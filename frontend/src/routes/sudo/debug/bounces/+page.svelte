@@ -54,8 +54,10 @@
 		<a
 			href="https://github.com/hyvor/relay/issues/new?template=bounce-fbl-parsing-issue.md"
 			class="hds-link"
-			target="_blank">Github</a
-		> so we can improve the parsing logic.
+			target="_blank"
+		>
+			Github
+		</a> so we can improve the parsing logic.
 	</div>
 
 	{#if mails.length === 0 && !loading}

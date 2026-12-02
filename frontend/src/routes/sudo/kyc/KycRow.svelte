@@ -75,7 +75,9 @@
 			</div>
 			<div class="detail">
 				<span class="label">Content ownership</span>
-				<span class="value">{kyc.content_ownership.map((v) => v.replace('_', ' ')).join(', ')}</span>
+				<span class="value">
+					{kyc.content_ownership.map((v) => v.replace('_', ' ')).join(', ')}
+				</span>
 			</div>
 			<div class="detail">
 				<span class="label">Sending type</span>
@@ -123,7 +125,7 @@
 		</div>
 	{/if}
 
-	<KycActionModal kyc={kyc} action={modalAction} {orgName} bind:show={modalOpen} onDone={onUpdate} />
+	<KycActionModal {kyc} action={modalAction} {orgName} bind:show={modalOpen} onDone={onUpdate} />
 </div>
 
 <style>

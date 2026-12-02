@@ -9,10 +9,10 @@
 
 		if (projectUsers.length > 0) {
 			goto(consoleUrl(projectUsers[0].project.id.toString()), {
-				replaceState: true
+				replace: true
 			});
 		} else {
-			goto(consoleUrl('new'), { replaceState: true });
+			goto(consoleUrl('new'), { replace: true });
 		}
 	});
 </script>

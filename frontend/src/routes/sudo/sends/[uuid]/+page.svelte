@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import SingleBox from '../../SingleBox.svelte';
-	import SendDetail from '$lib/sends/SendDetail.svelte';
+	import SendDetail from '#lib/sends/SendDetail.svelte';
 	import { getSendByUuid, getSendContent } from '../../sudoActions';
 	import type { Send } from '../../../console/types';
 </script>

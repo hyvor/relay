@@ -42,7 +42,9 @@
 				<div class="sub">
 					{stats.start_date === stats.end_date
 						? stats.start_date
-						: `${stats.start_date} → ${stats.end_date}`} · compared with {prevLabel(period)} · all dates are in UTC
+						: `${stats.start_date} → ${stats.end_date}`} · compared with {prevLabel(
+						period
+					)} · all dates are in UTC
 				</div>
 			{/if}
 		</div>
@@ -57,13 +59,21 @@
 
 	<div class="tabs">
 		<TabNav>
-			<TabNavItem name="overview" active={tab === 'overview'} onclick={() => (tab = 'overview')}>
+			<TabNavItem
+				name="overview"
+				active={tab === 'overview'}
+				onclick={() => (tab = 'overview')}
+			>
 				Overview
 			</TabNavItem>
 			<TabNavItem name="ips" active={tab === 'ips'} onclick={() => (tab = 'ips')}>
 				IP Addresses
 			</TabNavItem>
-			<TabNavItem name="projects" active={tab === 'projects'} onclick={() => (tab = 'projects')}>
+			<TabNavItem
+				name="projects"
+				active={tab === 'projects'}
+				onclick={() => (tab = 'projects')}
+			>
 				Projects
 			</TabNavItem>
 		</TabNav>

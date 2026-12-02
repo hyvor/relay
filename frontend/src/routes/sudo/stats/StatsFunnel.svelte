@@ -27,7 +27,9 @@
 		Bounces:
 		<span>recipient <b>{num(t.bounced_recipient)}</b> ({pct(t.rates.bounce_recipient)})</span>
 		<span class={infraLevel(t.rates.bounce_infrastructure)}>
-			infrastructure <b>{num(t.bounced_infrastructure)}</b> ({pct(t.rates.bounce_infrastructure)})
+			infrastructure <b>{num(t.bounced_infrastructure)}</b> ({pct(
+				t.rates.bounce_infrastructure
+			)})
 		</span>
 		<span>unknown <b>{num(t.bounced_unknown)}</b> ({pct(t.rates.bounce_unknown)})</span>
 	</div>

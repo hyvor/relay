@@ -25,9 +25,9 @@
 			</Tooltip>
 		{/if}
 	</div>
-	<span class="count"
-		>{addressCount.toLocaleString() + ' address' + (addressCount === 1 ? '' : 'es')}</span
-	>
+	<span class="count">
+		{addressCount.toLocaleString() + ' address' + (addressCount === 1 ? '' : 'es')}
+	</span>
 	<IconButton size={16} color="input" on:click={() => onremove(entry)}>
 		<IconX size={10} />
 	</IconButton>

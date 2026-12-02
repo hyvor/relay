@@ -32,7 +32,11 @@
 			return {
 				type: 'bar' as const,
 				datasets: [
-					{ label: 'Accepted', data: data.map((d) => d.accepted), backgroundColor: GREEN },
+					{
+						label: 'Accepted',
+						data: data.map((d) => d.accepted),
+						backgroundColor: GREEN
+					},
 					{ label: 'Deferred', data: data.map((d) => d.deferred), backgroundColor: GREY },
 					{ label: 'Bounced', data: data.map((d) => d.bounced), backgroundColor: RED },
 					{ label: 'Failed', data: data.map((d) => d.failed), backgroundColor: PURPLE }

@@ -6,7 +6,7 @@
 	import { onMount } from 'svelte';
 	import SingleBox from '../../SingleBox.svelte';
 	import { getProjectById } from '../../sudoActions';
-	import { flagByCountryCode } from '$lib/helpers/countryCode';
+	import { flagByCountryCode } from '#lib/helpers/countryCode.ts';
 	import type { Organization, SudoProject } from '../../sudoTypes';
 	import { sudoConfigStore } from '../../sudoStore';
 

@@ -97,7 +97,7 @@
 							<div class="hds-box nav-inner">
 								<InstanceDomain />
 
-<NavLinkGroup activeBackground="var(--accent-light)">
+								<NavLinkGroup activeBackground="var(--accent-light)">
 									<NavLink
 										href="/sudo/stats"
 										active={page.url.pathname === '/sudo/stats'}

@@ -1,5 +1,5 @@
-import { derived, writable } from "svelte/store";
-import type { AppConfig } from "../../types";
+import { derived, writable } from 'svelte/store';
+import type { AppConfig } from '../../types';
 import type { CloudContextOrganization, ResolvedLicense } from '@hyvor/design/cloud';
 
 import type { KycStatus } from '../../types';
@@ -48,9 +48,9 @@ export function updateOrgUsage(key: 'projects' | 'domains', delta: number) {
 let appConfig = {} as AppConfig;
 
 export function setAppConfig(config: AppConfig) {
-    appConfig = config;
+	appConfig = config;
 }
 
 export function getAppConfig() {
-    return appConfig;
+	return appConfig;
 }

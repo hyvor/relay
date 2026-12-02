@@ -112,9 +112,9 @@
 			</Stat>
 			<Stat>
 				{#snippet title()}
-					Complaint Rate <span class="period-label"
-						>({getPeriodLabel(selectedPeriod)})</span
-					>
+					Complaint Rate <span class="period-label">
+						({getPeriodLabel(selectedPeriod)})
+					</span>
 				{/snippet}
 				<span style="color: {getRateColor(stats.complaint_rate || 0, 'complaint')}">
 					{roundToTwoDecimalPlaces((stats.complaint_rate || 0) * 100)}%

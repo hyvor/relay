@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { Button, Tag } from '@hyvor/design/components';
 	import RelativeTime from '../../console/@components/content/RelativeTime.svelte';
-	import { flagByCountryCode } from '$lib/helpers/countryCode';
+	import { flagByCountryCode } from '#lib/helpers/countryCode.ts';
 	import type { Organization, SudoProject } from '../sudoTypes';
 	import { sudoConfigStore } from '../sudoStore';
 

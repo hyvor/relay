@@ -4,30 +4,28 @@
 	import ProjectSelector from '../@components/Nav/ProjectSelector.svelte';
 	import { getAppConfig } from '../lib/stores/consoleStore';
 
-    interface Props {
+	interface Props {
 		children?: import('svelte').Snippet;
 	}
 
 	let { children }: Props = $props();
-
 </script>
 
 <div class="main-inner">
-    <Nav />
-    <ProjectSelector />
+	<Nav />
+	<ProjectSelector />
 
-    <div class="content">
-        {#if getAppConfig().deployment === 'cloud' && getAppConfig().app.send_restricted}
-            <div class="send-restricted">
-                <Callout type="warning">
-                    Until your <a href="/console/kyc">KYC</a> is approved and your subscription is active,
-                    you can only send to your verified domains, organization members, and
-                    @simulator.relay.hyvor.com.
-                </Callout>
-            </div>
-        {/if}
-        {@render children?.()}
-    </div>
+	<div class="content">
+		{#if getAppConfig().deployment === 'cloud' && getAppConfig().app.send_restricted}
+			<div class="send-restricted">
+				<Callout type="warning">
+					Until your <a href="/console/kyc">KYC</a> is approved and your subscription is active,
+					you can only send to your verified domains, organization members, and @simulator.relay.hyvor.com.
+				</Callout>
+			</div>
+		{/if}
+		{@render children?.()}
+	</div>
 </div>
 
 <style>
