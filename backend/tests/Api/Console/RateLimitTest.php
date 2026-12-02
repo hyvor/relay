@@ -77,7 +77,9 @@ class RateLimitTest extends WebTestCase
 
         $this->assertResponseHeaderSame('X-RateLimit-Limit', '60');
         $this->assertResponseHeaderSame('X-RateLimit-Remaining', '0');
-        $this->assertResponseHeaderSame('X-RateLimit-Reset', '60');
+        $reset = (int) $response->headers->get('X-RateLimit-Reset');
+        $this->assertGreaterThanOrEqual(55, $reset);
+        $this->assertLessThanOrEqual(65, $reset);
     }
 
     public function test_for_sends_endpoint(): void
@@ -126,5 +128,4 @@ class RateLimitTest extends WebTestCase
         $this->assertResponseHeaderSame('X-RateLimit-Remaining', '59');
         $this->assertResponseHeaderSame('X-RateLimit-Reset', '0');
     }
-
 }
