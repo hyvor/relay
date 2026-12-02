@@ -17,7 +17,7 @@
     <ProjectSelector />
 
     <div class="content">
-        {#if getAppConfig().app.send_restricted}
+        {#if getAppConfig().deployment === 'cloud' && getAppConfig().app.send_restricted}
             <div class="send-restricted">
                 <Callout type="warning">
                     Until your <a href="/console/kyc">KYC</a> is approved and your subscription is active,
