@@ -17,13 +17,17 @@ func loadEnvFiles() {
 func main() {
 
 	loadEnvFiles()
+
+	initSentry()
+	defer sentryRecoverAndFlush()
+
 	configureOutboundDNSResolver()
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	// logger
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	logger := slog.New(withSentryLogHandler(slog.NewTextHandler(os.Stdout, nil)))
 
 	// serviceState holds the state of the services (ex: email workers, etc.)
 	serviceState := NewServiceState(ctx, logger)
