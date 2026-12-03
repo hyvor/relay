@@ -22,7 +22,6 @@
 		type ResolvedLicense
 	} from '@hyvor/design/cloud';
 	import { goto } from '$app/navigation';
-	import { get } from 'svelte/store';
 
 	interface Props {
 		children?: import('svelte').Snippet;
@@ -107,8 +106,8 @@
 				deployment: getAppConfig().deployment,
 				instance:
 					getAppConfig().deployment === 'cloud' ? getAppConfig().hyvor.instance : '',
-				license: get(resolvedLicenseStore),
-				organization: get(authOrganizationStore),
+				license: $resolvedLicenseStore,
+				organization: $authOrganizationStore,
 				user: getAppConfig().user,
 				callbacks: {
 					onOrganizationSwitch: (switcher) => {
