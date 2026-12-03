@@ -1,0 +1,30 @@
+when@prod:
+    sentry:
+        dsn: '%env(SENTRY_DSN)%'
+        # Errors are sent via the Monolog handler below; disabling these avoids duplicate events
+        # https://docs.sentry.io/platforms/php/guides/symfony/integrations/monolog/
+        register_error_listener: false
+        register_error_handler: false
+        options:
+            # Add request headers, cookies, IP address and the authenticated user
+            # see https://docs.sentry.io/platforms/php/data-management/data-collected/ for more info
+            # send_default_pii: true
+            ignore_exceptions:
+                - 'Symfony\Component\ErrorHandler\Error\FatalError'
+                - 'Symfony\Component\Debug\Exception\FatalErrorException'
+                - 'Symfony\Component\HttpKernel\Exception\HttpExceptionInterface'
+
+    monolog:
+        handlers:
+            sentry:
+                type: service
+                id: Sentry\Monolog\Handler
+                # must run before the non-bubbling buffer handlers in monolog.yaml
+                priority: 100
+
+    services:
+        Sentry\Monolog\Handler:
+            arguments:
+                $hub: '@Sentry\State\HubInterface'
+                $level: !php/const Monolog\Logger::ERROR
+                $fillExtraContext: true # Enables sending monolog context to Sentry

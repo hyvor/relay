@@ -7,6 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
+	"github.com/getsentry/sentry-go"
 	"github.com/joho/godotenv"
 )
 
@@ -17,13 +18,30 @@ func loadEnvFiles() {
 func main() {
 
 	loadEnvFiles()
+
+	sentryEnabled := initSentry()
+	if sentryEnabled {
+		defer flushSentry()
+		defer func() {
+			if r := recover(); r != nil {
+				sentry.CurrentHub().Recover(r)
+				flushSentry()
+				panic(r)
+			}
+		}()
+	}
+
 	configureOutboundDNSResolver()
 
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer stop()
 
 	// logger
-	logger := slog.New(slog.NewTextHandler(os.Stdout, nil))
+	var logHandler slog.Handler = slog.NewTextHandler(os.Stdout, nil)
+	if sentryEnabled {
+		logHandler = newSentrySlogHandler(logHandler, slog.LevelError)
+	}
+	logger := slog.New(logHandler)
 
 	// serviceState holds the state of the services (ex: email workers, etc.)
 	serviceState := NewServiceState(ctx, logger)
