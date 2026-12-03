@@ -11,12 +11,15 @@ import (
 	"github.com/getsentry/sentry-go"
 )
 
-// initSentry initializes Sentry if SENTRY_DSN is set.
-// Returns true if Sentry is enabled.
-func initSentry() bool {
+// sentryEnabled is set by initSentry when a SENTRY_DSN is configured.
+var sentryEnabled bool
+
+// initializes Sentry if SENTRY_DSN is set.
+// All other functions in this file are no-ops when Sentry is not enabled.
+func initSentry() {
 	dsn := os.Getenv("SENTRY_DSN")
 	if dsn == "" {
-		return false
+		return
 	}
 
 	err := sentry.Init(sentry.ClientOptions{
@@ -26,14 +29,34 @@ func initSentry() bool {
 	})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "sentry init failed: %v\n", err)
-		return false
+		return
 	}
 
-	return true
+	sentryEnabled = true
 }
 
-func flushSentry() {
-	sentry.Flush(2 * time.Second)
+// sentryRecoverAndFlush must be deferred directly (defer sentryRecoverAndFlush()),
+// since recover() only works when called by the deferred function itself.
+// It reports a panic to Sentry, flushes pending events, and re-panics.
+func sentryRecoverAndFlush() {
+	r := recover()
+	if sentryEnabled {
+		if r != nil {
+			sentry.CurrentHub().Recover(r)
+		}
+		sentry.Flush(2 * time.Second)
+	}
+	if r != nil {
+		panic(r)
+	}
+}
+
+// withSentryLogHandler wraps the handler so that error logs are sent to Sentry.
+func withSentryLogHandler(next slog.Handler) slog.Handler {
+	if !sentryEnabled {
+		return next
+	}
+	return newSentrySlogHandler(next, slog.LevelError)
 }
 
 // sentrySlogHandler wraps another slog.Handler and sends records
