@@ -1,6 +1,6 @@
 services:
   postgres:
-    image: postgres:18
+    image: postgres:19
     container_name: hyvor-relay-postgres
     restart: unless-stopped
     environment:
