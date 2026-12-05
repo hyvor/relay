@@ -124,7 +124,7 @@ jobs:
       # Report only: the image is already published at this point,
       # so findings never fail the release.
       - name: Scan image (SARIF)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.REGISTRY_IMAGE }}:${{ github.ref_name }}
           format: sarif
@@ -140,7 +140,7 @@ jobs:
           category: trivy-image
 
       - name: Scan image (table for job summary)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.REGISTRY_IMAGE }}:${{ github.ref_name }}
           format: table
