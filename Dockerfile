@@ -11,13 +11,12 @@ FROM golang:1.25.4 AS golang
 ###################################################
 FROM node AS frontend-base
 WORKDIR /app/frontend
-COPY frontend/package.json frontend/package-lock.json frontend/svelte.config.js frontend/vite.config.ts frontend/tsconfig.json /app/frontend/
+COPY frontend/package.json frontend/package-lock.json frontend/vite.config.ts frontend/tsconfig.json /app/frontend/
 RUN npm install
 
 ###################################################
 FROM frontend-base AS frontend-dev
 COPY frontend/package.json frontend/package-lock.json \
-    frontend/svelte.config.js \
     frontend/vite.config.ts \
     frontend/.prettier* \
     frontend/tsconfig.json /app/frontend/

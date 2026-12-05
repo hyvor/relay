@@ -11,7 +11,6 @@ services:
       - ./frontend/package.json:/app/frontend/package.json
       - ./frontend/package-lock.json:/app/frontend/package-lock.json
       - ./frontend/tsconfig.json:/app/frontend/tsconfig.json
-      - ./frontend/svelte.config.js:/app/frontend/svelte.config.js
       - ./docs:/app/docs
     labels:
       traefik.enable: true
