@@ -12,7 +12,7 @@ APP_ENV=prod
 APP_SECRET=
 
 # The PostgreSQL database URL.
-# Use the format: "postgresql://user:pass@host:5432/database_name?serverVersion=16&charset=utf8"
+# Use the format: "postgresql://user:pass@host:5432/database_name?serverVersion=18&charset=utf8"
 DATABASE_URL=
 
 # Web URL.

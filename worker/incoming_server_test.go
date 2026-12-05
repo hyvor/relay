@@ -78,7 +78,11 @@ func TestIncomingServer(t *testing.T) {
 	assert.NoError(t, err)
 
 	err = conn.Rcpt("recipient@example.org")
-	assert.Equal(t, err.Error(), "451 4.0.0 this SMTP server only accepts emails for example.com")
+	var smtpErr *textproto.Error
+	if assert.ErrorAs(t, err, &smtpErr) {
+		assert.Equal(t, 451, smtpErr.Code)
+		assert.Equal(t, "4.0.0 this SMTP server only accepts emails for example.com", smtpErr.Msg)
+	}
 
 	conn.Close()
 

@@ -20,7 +20,7 @@ jobs:
           - platform: linux/arm64
             runner: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Prepare
         run: |
@@ -28,17 +28,17 @@ jobs:
           echo "PLATFORM_PAIR=${platform//\//-}" >> $GITHUB_ENV
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to DockerHub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.HYVOR_ORG_DOCKERHUB_USERNAME }}
           password: ${{ secrets.HYVOR_ORG_DOCKERHUB_TOKEN }}
 
       - name: Build and push by digest
         id: build
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .
           target: final
@@ -72,17 +72,17 @@ jobs:
       - build
     steps:
       - name: Download digests
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           path: ${{ runner.temp }}/digests
           pattern: digests-*
           merge-multiple: true
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Login to DockerHub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.HYVOR_ORG_DOCKERHUB_USERNAME }}
           password: ${{ secrets.HYVOR_ORG_DOCKERHUB_TOKEN }}
@@ -116,7 +116,7 @@ jobs:
       security-events: write # upload SARIF to the Security tab
     steps:
       - name: Login to DockerHub
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           username: ${{ secrets.HYVOR_ORG_DOCKERHUB_USERNAME }}
           password: ${{ secrets.HYVOR_ORG_DOCKERHUB_TOKEN }}
@@ -124,7 +124,7 @@ jobs:
       # Report only: the image is already published at this point,
       # so findings never fail the release.
       - name: Scan image (SARIF)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.REGISTRY_IMAGE }}:${{ github.ref_name }}
           format: sarif
@@ -140,7 +140,7 @@ jobs:
           category: trivy-image
 
       - name: Scan image (table for job summary)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.REGISTRY_IMAGE }}:${{ github.ref_name }}
           format: table

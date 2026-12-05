@@ -14,7 +14,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Build Docker image
         run: docker build -t frontend-dev . --target frontend-dev
@@ -28,7 +28,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v2
+        uses: actions/checkout@v7
 
       - name: Build Docker image
         run: docker build -t backend-dev . --target backend-dev
@@ -45,7 +45,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Set up services
         run: |
@@ -59,7 +59,7 @@ jobs:
         run: |
           docker run \
           --network ci \
-          -e DATABASE_URL=postgresql://postgres:postgres@hyvor-service-pgsql:5432/hyvor_relay_testing?serverVersion=16 \
+          -e DATABASE_URL=postgresql://postgres:postgres@hyvor-service-pgsql:5432/hyvor_relay_testing?serverVersion=18 \
           backend-dev sh -c "php bin/console doctrine:migrations:migrate --no-interaction"
 
       - name: Run PHP Tests
@@ -84,7 +84,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Set up services
         run: |
@@ -98,7 +98,7 @@ jobs:
         run: |
           docker run \
           --network ci \
-          -e DATABASE_URL=postgresql://postgres:postgres@hyvor-service-pgsql:5432/hyvor_relay_testing?serverVersion=16 \
+          -e DATABASE_URL=postgresql://postgres:postgres@hyvor-service-pgsql:5432/hyvor_relay_testing?serverVersion=18 \
           backend-dev sh -c "php bin/console doctrine:migrations:migrate --no-interaction"
 
       - name: Build Docker image (Worker)
@@ -126,10 +126,10 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: "1.26.0"
 
