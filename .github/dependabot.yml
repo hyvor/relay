@@ -1,30 +1,5 @@
 version: 2
 updates:
-  - package-ecosystem: docker
-    directory: /
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: docker-compose
-    directories:
-      - /
-      - /meta/ci
-      - /meta/build.local
-      - /deploy/easy
-      - /deploy/prod
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: npm
-    directory: /frontend
-    schedule:
-      interval: weekly
-
-  - package-ecosystem: gomod
-    directory: /worker
-    schedule:
-      interval: weekly
-
   - package-ecosystem: github-actions
     directory: /
     schedule:
