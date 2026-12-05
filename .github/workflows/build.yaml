@@ -105,3 +105,55 @@ jobs:
       - name: Inspect image
         run: |
           docker buildx imagetools inspect ${{ env.REGISTRY_IMAGE }}:${{ steps.meta.outputs.version }}
+
+  scan:
+    name: "${{ github.ref_name }}: Vulnerability scan (Trivy)"
+    runs-on: ubuntu-latest
+    needs:
+      - merge
+    permissions:
+      contents: read
+      security-events: write # upload SARIF to the Security tab
+    steps:
+      - name: Login to DockerHub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.HYVOR_ORG_DOCKERHUB_USERNAME }}
+          password: ${{ secrets.HYVOR_ORG_DOCKERHUB_TOKEN }}
+
+      # Report only: the image is already published at this point,
+      # so findings never fail the release.
+      - name: Scan image (SARIF)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY_IMAGE }}:${{ github.ref_name }}
+          format: sarif
+          output: trivy.sarif
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Upload to GitHub Security tab
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-image
+
+      - name: Scan image (table for job summary)
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY_IMAGE }}:${{ github.ref_name }}
+          format: table
+          output: trivy.txt
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: "0"
+
+      - name: Add report to job summary
+        run: |
+          {
+            echo "## Trivy: ${{ env.REGISTRY_IMAGE }}:${{ github.ref_name }}"
+            echo '```'
+            cat trivy.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
