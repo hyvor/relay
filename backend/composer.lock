@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "daff993ff83edc486c168569d8cc39ac",
+    "content-hash": "4a0da257f3fd59591b48d9ec0fc48f2e",
     "packages": [
         {
             "name": "async-aws/core",
@@ -1731,16 +1731,16 @@
         },
         {
             "name": "hyvor/internal",
-            "version": "4.1.20",
+            "version": "4.1.21",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hyvor/internal.git",
-                "reference": "b1708e86dfef729f9014dcca1ee73f99d074e001"
+                "reference": "bdedcbdb8003eda5d3fbf51986271409009c153e"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hyvor/internal/zipball/b1708e86dfef729f9014dcca1ee73f99d074e001",
-                "reference": "b1708e86dfef729f9014dcca1ee73f99d074e001",
+                "url": "https://api.github.com/repos/hyvor/internal/zipball/bdedcbdb8003eda5d3fbf51986271409009c153e",
+                "reference": "bdedcbdb8003eda5d3fbf51986271409009c153e",
                 "shasum": ""
             },
             "require": {
@@ -1804,9 +1804,9 @@
             "description": "Internal Package for HYVOR Applications",
             "support": {
                 "issues": "https://github.com/hyvor/internal/issues",
-                "source": "https://github.com/hyvor/internal/tree/4.1.20"
+                "source": "https://github.com/hyvor/internal/tree/4.1.21"
             },
-            "time": "2026-12-02T06:14:18+00:00"
+            "time": "2026-12-05T15:46:38+00:00"
         },
         {
             "name": "illuminate/collections",
