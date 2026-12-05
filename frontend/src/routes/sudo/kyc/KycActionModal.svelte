@@ -81,12 +81,7 @@
 
 	{#if action === 'reject'}
 		<SplitControl label="Rejection reason" caption="Reason for rejecting the KYC.">
-			<Textarea
-				bind:value={rejectReason}
-				rows={3}
-				block
-				placeholder="Rejection reason"
-			/>
+			<Textarea bind:value={rejectReason} rows={3} block placeholder="Rejection reason" />
 		</SplitControl>
 	{/if}
 </Modal>

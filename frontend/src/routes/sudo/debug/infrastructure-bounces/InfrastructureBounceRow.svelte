@@ -67,9 +67,7 @@
 				<div class="detail-value">
 					{bounce.recipient_email ?? 'Unknown recipient'}
 					{#if bounce.send_uuid}
-						<Link href="/sudo/sends/{bounce.send_uuid}">
-							View send &rarr;
-						</Link>
+						<Link href="/sudo/sends/{bounce.send_uuid}">View send &rarr;</Link>
 					{:else}
 						Send no longer available
 					{/if}

@@ -46,8 +46,7 @@
 			placeholder="Paste the raw bounce/FBL email here..."
 			rows="10"
 			class="hds-textarea"
-			bind:value={emailContent}
-		></textarea>
+			bind:value={emailContent}></textarea>
 
 		<div class="action">
 			<Radio bind:group={type} name="fbl-bounce" value="bounce">Bounce</Radio>

@@ -10,7 +10,7 @@
 	} from '@hyvor/design/components';
 	import IconCaretDown from '@hyvor/icons/IconCaretDown';
 	import IconX from '@hyvor/icons/IconX';
-	import { flagByCountryCode } from '$lib/helpers/countryCode';
+	import { flagByCountryCode } from '#lib/helpers/countryCode.ts';
 	import { tick } from 'svelte';
 	import { getProjectOrganizations } from '../sudoActions';
 	import type { Organization } from '../sudoTypes';

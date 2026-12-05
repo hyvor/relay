@@ -37,9 +37,9 @@
 					{/each}
 					{#if displayEvents.remaining.length > 0}
 						<Tooltip text={displayEvents.remaining.join(', ')}>
-							<Tag variant="gray" size="small"
-								>+{displayEvents.remaining.length} more</Tag
-							>
+							<Tag variant="gray" size="small">
+								+{displayEvents.remaining.length} more
+							</Tag>
 						</Tooltip>
 					{/if}
 				{/if}

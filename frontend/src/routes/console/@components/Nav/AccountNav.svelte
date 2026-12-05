@@ -25,25 +25,27 @@
 	</div>
 {/if} -->
 
-
 {#if getAppConfig().deployment === 'cloud'}
 	<div class="wrap hds-box">
 		<div class="nav-links">
 			<NavLinkGroup activeBackground="var(--accent-light)">
-			<NavLink href="/console/kyc" active={page.url.pathname.startsWith('/console/kyc')}>
-				{#snippet start()}
-					<IconPersonBadge />
-				{/snippet}
-				KYC
-			</NavLink>
-			{#if $kycStatusStore === 'approved'}
-				<NavLink href="/console/billing" active={page.url.pathname.startsWith('/console/billing')}>
+				<NavLink href="/console/kyc" active={page.url.pathname.startsWith('/console/kyc')}>
 					{#snippet start()}
-						<IconCreditCard />
+						<IconPersonBadge />
 					{/snippet}
-					Billing
+					KYC
 				</NavLink>
-			{/if}
+				{#if $kycStatusStore === 'approved'}
+					<NavLink
+						href="/console/billing"
+						active={page.url.pathname.startsWith('/console/billing')}
+					>
+						{#snippet start()}
+							<IconCreditCard />
+						{/snippet}
+						Billing
+					</NavLink>
+				{/if}
 			</NavLinkGroup>
 		</div>
 	</div>

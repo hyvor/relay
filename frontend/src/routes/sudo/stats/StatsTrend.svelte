@@ -18,13 +18,17 @@
 			<Button
 				size="x-small"
 				variant={mode === 'volume' ? 'fill' : 'outline'}
-				onclick={() => (mode = 'volume')}>Volume</Button
+				onclick={() => (mode = 'volume')}
 			>
+				Volume
+			</Button>
 			<Button
 				size="x-small"
 				variant={mode === 'rates' ? 'fill' : 'outline'}
-				onclick={() => (mode = 'rates')}>Rates</Button
+				onclick={() => (mode = 'rates')}
 			>
+				Rates
+			</Button>
 		</div>
 	{/snippet}
 	<StatsChart data={daily} {mode} />

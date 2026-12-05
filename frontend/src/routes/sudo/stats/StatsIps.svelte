@@ -31,7 +31,9 @@
 						<td>{ipAddress(ip.id)}</td>
 						<td class="r">{num(ip.attempted)}</td>
 						<td class="r">{pct(ip.rates.accepted, 1)}</td>
-						<td class="r {deferLevel(ip.rates.deferred)}">{pct(ip.rates.deferred, 1)}</td>
+						<td class="r {deferLevel(ip.rates.deferred)}">
+							{pct(ip.rates.deferred, 1)}
+						</td>
 						<td class="r {bounceLevel(ip.rates.bounce)}">{pct(ip.rates.bounce)}</td>
 						<td class="r {infraLevel(ip.rates.bounce_infrastructure)}">
 							{pct(ip.rates.bounce_infrastructure)}

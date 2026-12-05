@@ -4,7 +4,7 @@
 	import RelativeTime from '../../routes/console/@components/content/RelativeTime.svelte';
 	import RecipientStatus from './RecipientStatus.svelte';
 	import { getSortedRecipients } from './recipients';
-	import byteFormatter from '$lib/byteFormatter';
+	import byteFormatter from '#lib/byteFormatter.ts';
 	import Events from './Events/Events.svelte';
 	import Attempts from './Attempts/Attempts.svelte';
 	import QueuedCallout from './QueuedCallout.svelte';

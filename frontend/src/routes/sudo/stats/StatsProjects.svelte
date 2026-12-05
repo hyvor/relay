@@ -31,7 +31,9 @@
 						<td class="r">{num(p.send_recipients)}</td>
 						<td class="r">{pct(p.rates.accepted, 1)}</td>
 						<td class="r {bounceLevel(p.rates.bounce)}">{pct(p.rates.bounce)}</td>
-						<td class="r {complaintLevel(p.rates.complaint)}">{pct(p.rates.complaint)}</td>
+						<td class="r {complaintLevel(p.rates.complaint)}">
+							{pct(p.rates.complaint)}
+						</td>
 						<td class="r">{pct(p.rates.suppressed, 1)}</td>
 					</tr>
 				{:else}

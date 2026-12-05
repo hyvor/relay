@@ -1,8 +1,8 @@
 <script lang="ts">
 	import SingleBox from '../SingleBox.svelte';
-	import Filters from '$lib/sends/Filters.svelte';
-	import SendsList from '$lib/sends/SendsList.svelte';
-	import { SEND_STATUS_OPTIONS } from '$lib/sends/statusOptions';
+	import Filters from '#lib/sends/Filters.svelte';
+	import SendsList from '#lib/sends/SendsList.svelte';
+	import { SEND_STATUS_OPTIONS } from '#lib/sends/statusOptions.ts';
 	import ProjectSelectDropdown from './ProjectSelectDropdown.svelte';
 	import { getSends, getProjectById } from '../sudoActions';
 	import { page } from '$app/state';

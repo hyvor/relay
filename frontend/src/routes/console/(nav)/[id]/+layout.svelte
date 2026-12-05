@@ -24,7 +24,6 @@
 	});
 </script>
 
-
 {#if isLoading}
 	<div class="full-loader">
 		<Loader size="large" />

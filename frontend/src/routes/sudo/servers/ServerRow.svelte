@@ -49,14 +49,16 @@
 
 	<div class="tabs">
 		<TabNav>
-			<TabNavItem name="ips" active={activeTab === 'ips'} onclick={() => (activeTab = 'ips')}
-				>Ip Addresses</TabNavItem
-			>
+			<TabNavItem name="ips" active={activeTab === 'ips'} onclick={() => (activeTab = 'ips')}>
+				Ip Addresses
+			</TabNavItem>
 			<TabNavItem
 				name="settings"
 				active={activeTab === 'settings'}
-				onclick={() => (activeTab = 'settings')}>Settings</TabNavItem
+				onclick={() => (activeTab = 'settings')}
 			>
+				Settings
+			</TabNavItem>
 		</TabNav>
 	</div>
 
