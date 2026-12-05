@@ -15,6 +15,7 @@ import (
 
 	"github.com/miekg/dns"
 	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 )
 
 func withOutboundDNSResolver(t *testing.T, resolver *DoHResolver) {
@@ -23,6 +24,24 @@ func withOutboundDNSResolver(t *testing.T, resolver *DoHResolver) {
 	t.Cleanup(func() {
 		outboundDNSResolver = original
 	})
+}
+
+func waitForLocalHttp(t *testing.T) {
+	t.Helper()
+	addr := localHttpAddr
+	if strings.HasPrefix(addr, ":") {
+		addr = "127.0.0.1" + addr
+	}
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		conn, err := net.DialTimeout("tcp", addr, 100*time.Millisecond)
+		if err == nil {
+			conn.Close()
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("local HTTP server did not start at %s", localHttpAddr)
 }
 
 func TestPingAndReady(t *testing.T) {
@@ -36,17 +55,17 @@ func TestPingAndReady(t *testing.T) {
 	}
 	StartHttpServer(context, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	resp, err := http.Get("http://localhost" + localHttpAddr + "/ping")
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	defer resp.Body.Close()
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	body, _ := io.ReadAll(resp.Body)
 	assert.Equal(t, "ok", string(body))
 
 	resp, err = http.Get("http://localhost" + localHttpAddr + "/ready")
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	defer resp.Body.Close()
 	assert.Equal(t, 503, resp.StatusCode)
 	body, _ = io.ReadAll(resp.Body)
@@ -54,7 +73,7 @@ func TestPingAndReady(t *testing.T) {
 
 	serviceState.IsSet = true
 	resp, err = http.Get("http://localhost" + localHttpAddr + "/ready")
-	assert.NoError(t, err)
+	require.NoError(t, err)
 	defer resp.Body.Close()
 	assert.Equal(t, http.StatusOK, resp.StatusCode)
 	body, _ = io.ReadAll(resp.Body)
@@ -75,7 +94,7 @@ func TestSetState(t *testing.T) {
 	serviceState := NewServiceState(context, fakeLogger)
 	StartHttpServer(context, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	jsonData := `{"is_set": true}`
 
@@ -154,7 +173,7 @@ func TestDebugParseFbl(t *testing.T) {
 	}
 	StartHttpServer(context, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	content, err := os.ReadFile("./bounceparse/testdata/arf1.txt")
 	assert.NoError(t, err)
@@ -192,7 +211,7 @@ func TestDnsResolveARecord(t *testing.T) {
 	}
 	StartHttpServer(ctx, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	server := dohTestServer(t, func(writer http.ResponseWriter, query *dns.Msg) {
 		assert.Equal(t, "example.com.", query.Question[0].Name)
@@ -238,7 +257,7 @@ func TestDnsResolveTxtRecord(t *testing.T) {
 	}
 	StartHttpServer(ctx, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	server := dohTestServer(t, func(writer http.ResponseWriter, query *dns.Msg) {
 		assert.Equal(t, dns.TypeTXT, query.Question[0].Qtype)
@@ -279,7 +298,7 @@ func TestDnsResolveNxdomain(t *testing.T) {
 	}
 	StartHttpServer(ctx, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	server := dohTestServer(t, func(writer http.ResponseWriter, query *dns.Msg) {
 		response := new(dns.Msg)
@@ -320,7 +339,7 @@ func TestDnsResolveUnsupportedType(t *testing.T) {
 	}
 	StartHttpServer(ctx, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	resp, err := http.Post(
 		"http://localhost"+localHttpAddr+"/dns/resolve",
@@ -344,7 +363,7 @@ func TestDnsResolveLookupFailure(t *testing.T) {
 	}
 	StartHttpServer(ctx, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	// A resolver whose URL isn't HTTPS fails fast in Lookup without touching the network.
 	withOutboundDNSResolver(t, &DoHResolver{URL: "http://example.com", Client: http.DefaultClient})
@@ -371,7 +390,7 @@ func TestDnsResolveInvalidBody(t *testing.T) {
 	}
 	StartHttpServer(ctx, serviceState)
 
-	time.Sleep(100 * time.Millisecond)
+	waitForLocalHttp(t)
 
 	resp, err := http.Post(
 		"http://localhost"+localHttpAddr+"/dns/resolve",
