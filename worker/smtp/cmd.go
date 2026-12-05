@@ -54,8 +54,15 @@ type CommandReply struct {
 func NewCommandReply(code int, message string) *CommandReply {
 	return &CommandReply{
 		Code:       code,
-		RawMessage: message,
+		RawMessage: sanitizeReplyText(message),
 	}
+}
+
+// some servers reply in legacy encodings, which are not valid UTF-8.
+// sanitize + remove null bytes (postgres doesn't accept them in text columns)
+func sanitizeReplyText(s string) string {
+	s = strings.ToValidUTF8(s, "\uFFFD")
+	return strings.ReplaceAll(s, "\x00", "")
 }
 
 // Message returns the reply text with the enhanced code prefix stripped.

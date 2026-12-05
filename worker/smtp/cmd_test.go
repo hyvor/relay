@@ -1,7 +1,9 @@
 package smtp
 
 import (
+	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/stretchr/testify/assert"
 )
@@ -52,4 +54,11 @@ func TestCodeValid(t *testing.T) {
 		})
 	}
 
+}
+
+func TestNewCommandReply_SanitizesInvalidUTF8(t *testing.T) {
+	r := NewCommandReply(550, "5.1.1 \xd3\xca bad\x00")
+	if !utf8.ValidString(r.RawMessage) || strings.Contains(r.RawMessage, "\x00") {
+		t.Fatalf("not sanitized: %q", r.RawMessage)
+	}
 }
