@@ -42,7 +42,24 @@ func TestLocalApiSendContentStore_GetRaw_Error(t *testing.T) {
 	assert.NoError(t, err)
 
 	raw, err := store.GetRaw(context.Background(), "missing-uuid")
+	assert.ErrorIs(t, err, ErrSendContentNotFound)
+	assert.Empty(t, raw)
+}
+
+func TestLocalApiSendContentStore_GetRaw_TemporaryError(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "Unavailable", http.StatusServiceUnavailable)
+	}))
+	os.Setenv("GO_SYMFONY_URL", server.URL)
+	defer os.Unsetenv("GO_SYMFONY_URL")
+	defer server.Close()
+
+	store, err := newSendContentStore()
+	assert.NoError(t, err)
+
+	raw, err := store.GetRaw(context.Background(), "some-uuid")
 	assert.Error(t, err)
+	assert.NotErrorIs(t, err, ErrSendContentNotFound)
 	assert.Empty(t, raw)
 }
 
