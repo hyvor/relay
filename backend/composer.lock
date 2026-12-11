@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4a0da257f3fd59591b48d9ec0fc48f2e",
+    "content-hash": "96294766f3b3213fdbc57dbcefe935e2",
     "packages": [
         {
             "name": "async-aws/core",
@@ -1731,16 +1731,16 @@
         },
         {
             "name": "hyvor/internal",
-            "version": "4.1.21",
+            "version": "4.1.22",
             "source": {
                 "type": "git",
                 "url": "https://github.com/hyvor/internal.git",
-                "reference": "bdedcbdb8003eda5d3fbf51986271409009c153e"
+                "reference": "f79e302c5f84fca994001f55dc3ad0e969bad849"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/hyvor/internal/zipball/bdedcbdb8003eda5d3fbf51986271409009c153e",
-                "reference": "bdedcbdb8003eda5d3fbf51986271409009c153e",
+                "url": "https://api.github.com/repos/hyvor/internal/zipball/f79e302c5f84fca994001f55dc3ad0e969bad849",
+                "reference": "f79e302c5f84fca994001f55dc3ad0e969bad849",
                 "shasum": ""
             },
             "require": {
@@ -1804,9 +1804,10 @@
             "description": "Internal Package for HYVOR Applications",
             "support": {
                 "issues": "https://github.com/hyvor/internal/issues",
-                "source": "https://github.com/hyvor/internal/tree/4.1.21"
+                "source": "https://github.com/hyvor/internal/tree/4.1.22"
             },
-            "time": "2026-12-05T15:46:38+00:00"
+            "time": "2026-12-11T07:37:19+00:00",
+            "published-time": "2026-12-11T08:52:52+00:00"
         },
         {
             "name": "illuminate/collections",
@@ -12481,5 +12482,5 @@
         "ext-pdo_pgsql": "*"
     },
     "platform-dev": {},
-    "plugin-api-version": "2.6.0"
+    "plugin-api-version": "2.11.0"
 }
