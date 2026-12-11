@@ -16,7 +16,7 @@ email.
 
 When we say "<strong>Cloud</strong>", we mean the single official instance run by HYVOR
 at <a href="https://relay.hyvor.com">relay.hyvor.com</a>. You need a HYVOR account to log in to
-this instance. At this moment, the cloud instance is not open for public signups.
+this instance. Anyone can sign up at [relay.hyvor.com/console](https://relay.hyvor.com/console).
 
 When we say "<strong>Self-hosted</strong>", we mean any other instance that you or your
 organization has set up. You need the URL and OIDC credentials to log in to a self-hosted
