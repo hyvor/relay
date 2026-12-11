@@ -4,21 +4,21 @@
 
 # Testing with the Simulator
 
-HYVOR runs a private SMTP simulator at <code>simulator.relay.hyvor.com</code>. Emails sent to
+HYVOR runs a private SMTP simulator at `simulator.relay.hyvor.com`. Emails sent to
 this domain are not delivered to any mailbox. Instead, the simulator responds with a pre-defined
 result based on the recipient address, such as a successful delivery, a bounce, or a complaint.
 You can use it to test how your application handles each case (for example, your
-<a href="/docs/webhooks">webhook</a> handlers) without sending emails to real people or harming your
+[webhook](/docs/webhooks) handlers) without sending emails to real people or harming your
 sender reputation.
 
 This simulator is only available on Hyvor Relay Cloud. If you are self-hosting, you can run your
-own copy using <a href="https://github.com/hyvor/smtp-simulator" target="_blank">hyvor/smtp-simulator</a>
-and use its domain instead of <code>simulator.relay.hyvor.com</code> in the examples below.
+own copy using [hyvor/smtp-simulator](https://github.com/hyvor/smtp-simulator)
+and use its domain instead of `simulator.relay.hyvor.com` in the examples below.
 
 <h2 id="usage">Usage</h2>
 
-Send an email as usual, using the <a href="/docs/send-emails">API</a> or
-<a href="/docs/send-emails-smtp">SMTP</a>, from a verified domain to one of the addresses listed
+Send an email as usual, using the [API](/docs/send-emails) or
+[SMTP](/docs/send-emails-smtp), from a verified domain to one of the addresses listed
 below. For example, to simulate a hard bounce:
 
 ```json
@@ -30,14 +30,14 @@ below. For example, to simulate a hard bounce:
 }
 ```
 
-The local part of the address (the part before <code>@</code>) decides the result. It is
-case-insensitive. Any other local part is rejected with <code>550 Unknown local part</code>. The
-<strong>Result</strong> column shows the recipient status changes you will see in
-<strong>Console &rarr; Sends</strong> and in <a href="/docs/webhooks">webhooks</a>.
+The local part of the address (the part before `@`) decides the result. It is
+case-insensitive. Any other local part is rejected with `550 Unknown local part`. The
+**Result** column shows the recipient status changes you will see in
+**Console → Sends** and in [webhooks](/docs/webhooks).
 
 <h2 id="sync">Synchronous Responses</h2>
 
-These addresses respond immediately in the SMTP conversation, at the <code>RCPT TO</code> command.
+These addresses respond immediately in the SMTP conversation, at the `RCPT TO` command.
 This is how most email servers reject emails.
 
 <Table columns="1.3fr 2fr 1fr 1.5fr">
@@ -93,8 +93,8 @@ email is marked as <a href="/docs/webhooks#send-recipient-failed">failed</a> aft
 
 <h2 id="atdata">Responses After DATA</h2>
 
-These addresses accept the recipient at the <code>RCPT TO</code> command, but reject the email
-after its content is sent (after the <code>DATA</code> command). Some email servers reject emails
+These addresses accept the recipient at the `RCPT TO` command, but reject the email
+after its content is sent (after the `DATA` command). Some email servers reject emails
 at this stage, for example, after scanning the content.
 
 <Table columns="1.3fr 2fr 1fr 1.5fr">
@@ -136,18 +136,18 @@ at this stage, for example, after scanning the content.
 </TableRow>
 </Table>
 
-Note that the <code>DATA</code> response applies to all recipients of the email on the simulator
-domain. For example, if you send one email to both <code>accept@</code> and
-<code>missing+atdata@</code>, both recipients will be bounced. Use a separate email for each
+Note that the `DATA` response applies to all recipients of the email on the simulator
+domain. For example, if you send one email to both `accept@` and
+`missing+atdata@`, both recipients will be bounced. Use a separate email for each
 scenario.
 
 <h2 id="async">Asynchronous Bounces & Complaints</h2>
 
 These addresses accept the email, and a moment later, the simulator sends a bounce
-(<a href="https://datatracker.ietf.org/doc/html/rfc3464" target="_blank">DSN</a>) or a complaint
-(<a href="https://datatracker.ietf.org/doc/html/rfc5965" target="_blank">ARF</a>) back to Hyvor
+([DSN](https://datatracker.ietf.org/doc/html/rfc3464)) or a complaint
+([ARF](https://datatracker.ietf.org/doc/html/rfc5965)) back to Hyvor
 Relay. This is how many email providers report bounces and spam complaints. The
-<strong>Response</strong> column shows the status code in the bounce.
+**Response** column shows the status code in the bounce.
 
 <Table columns="1.3fr 2fr 1fr 1.5fr">
 <TableRow head>
@@ -182,14 +182,14 @@ Relay. This is how many email providers report bounces and spam complaints. The
 </TableRow>
 </Table>
 
-Asynchronous bounces caused by spam filters (<code>5.7.x</code>) are recorded by Hyvor Relay,
-but they do not change the recipient status. Therefore, <code>spam+async@</code> stays
-<code>accepted</code>.
+Asynchronous bounces caused by spam filters (`5.7.x`) are recorded by Hyvor Relay,
+but they do not change the recipient status. Therefore, `spam+async@` stays
+`accepted`.
 
 <h2 id="custom">Custom Responses</h2>
 
 To get any SMTP response you want, send the email to
-<code>custom+&lt;hex&gt;@simulator.relay.hyvor.com</code>, where <code>&lt;hex&gt;</code> is the
+`custom+<hex>@simulator.relay.hyvor.com`, where `<hex>` is the
 hex-encoded JSON of the following object:
 
 ```ts
@@ -209,25 +209,25 @@ type CustomResponse = {
 }
 ```
 
-For example, to get a <code>550 5.7.1 bad reputation</code> response:
+For example, to get a `550 5.7.1 bad reputation` response:
 
 ```bash
 HEX=$(printf '%s' '{"status":550,"message":"5.7.1 bad reputation"}' | xxd -p | tr -d '\n')
 echo "custom+$HEX@simulator.relay.hyvor.com"
 ```
 
-If the hex or JSON is invalid, <code>status</code> is not between 200 and 599, <code>at</code>
-is not <code>rcpt</code> or <code>data</code>, or a 2xx status is used with
-<code>"at": "data"</code>, the simulator responds with <code>501</code>.
+If the hex or JSON is invalid, `status` is not between 200 and 599, `at`
+is not `rcpt` or `data`, or a 2xx status is used with
+`"at": "data"`, the simulator responds with `501`.
 
 <h2 id="suppressions">Suppressions</h2>
 
 The simulator is treated like any other email server. When a recipient bounces with
-<code>5.1.1</code>, <code>5.1.2</code>, <code>5.1.3</code>, or <code>5.5.0</code>, or complains,
+`5.1.1`, `5.1.2`, `5.1.3`, or `5.5.0`, or complains,
 the address is added to your project's suppression list (marked as suppressed in the tables
 above). Any later email to that address is marked as
-<a href="/docs/webhooks#send-recipient-suppressed">suppressed</a> without being sent to the simulator.
+[suppressed](/docs/webhooks#send-recipient-suppressed) without being sent to the simulator.
 
 To test the same address again, delete the suppression at
-<strong>Console &rarr; Suppressions</strong> or using the
-<a href="/docs/api-console#delete-suppression">Console API</a>.
+**Console → Suppressions** or using the
+[Console API](/docs/api-console#delete-suppression).
