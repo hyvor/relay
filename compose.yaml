@@ -1,6 +1,6 @@
 services:
   frontend:
-    container_name: hyvor-relay-frontend
+    container_name: hyvor-${COMPONENT_INSTANCE:-relay}-frontend
     build:
       context: .
       target: frontend-dev
@@ -13,18 +13,18 @@ services:
       - ./frontend/tsconfig.json:/app/frontend/tsconfig.json
       - ./docs:/app/docs
     labels:
-      traefik.enable: true
-      traefik.http.routers.hyvor-relay-frontend.rule: Host(`relay.hyvor.localhost`)
-      traefik.http.routers.hyvor-relay-frontend.entrypoints: https
-      traefik.http.routers.hyvor-relay-frontend.tls: true
-      traefik.http.routers.hyvor-relay-frontend.middlewares: vite-retry@file
-      traefik.http.services.hyvor-relay-frontend.loadbalancer.server.port: 80
+      - "traefik.enable=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-frontend.rule=Host(`${COMPONENT_HOST:-relay.hyvor.localhost}`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-frontend.entrypoints=https"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-frontend.tls=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-frontend.middlewares=vite-retry@file"
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-relay}-frontend.loadbalancer.server.port=80"
 
     networks:
       - hyvor-network
 
   backend:
-    container_name: hyvor-relay-backend
+    container_name: hyvor-${COMPONENT_INSTANCE:-relay}-backend
     build:
       context: .
       target: backend-dev
@@ -32,14 +32,18 @@ services:
       - ./backend:/app/backend
       - /app/backend/vendor
       - relay_media:/app/media
-      #- ../internal:/app/backend/vendor/hyvor/internal:ro
+      #- ${HYVOR_DEV_DIR:-..}/internal:/app/backend/vendor/hyvor/internal:ro
+    environment:
+      COMPONENT_INSTANCE: ${COMPONENT_INSTANCE:-relay}
+      COMPONENT_HOST: ${COMPONENT_HOST:-relay.hyvor.localhost}
+      COMPONENT_DB: ${COMPONENT_DB:-hyvor_relay}
     labels:
-      traefik.enable: true
-      traefik.http.routers.hyvor-relay-backend.rule: Host(`relay.hyvor.localhost`) && PathPrefix(`/api`)
-      traefik.http.routers.hyvor-relay-backend.entrypoints: https
-      traefik.http.routers.hyvor-relay-backend.tls: true
-      traefik.http.routers.hyvor-relay-backend.service: hyvor-relay-backend
-      traefik.http.services.hyvor-relay-backend.loadbalancer.server.port: 80
+      - "traefik.enable=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-backend.rule=Host(`${COMPONENT_HOST:-relay.hyvor.localhost}`) && PathPrefix(`/api`)"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-backend.entrypoints=https"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-backend.tls=true"
+      - "traefik.http.routers.hyvor-${COMPONENT_INSTANCE:-relay}-backend.service=hyvor-${COMPONENT_INSTANCE:-relay}-backend"
+      - "traefik.http.services.hyvor-${COMPONENT_INSTANCE:-relay}-backend.loadbalancer.server.port=80"
     networks:
       - hyvor-network
     healthcheck:
@@ -47,7 +51,7 @@ services:
       disable: true
 
   worker:
-    container_name: hyvor-relay-worker
+    container_name: hyvor-${COMPONENT_INSTANCE:-relay}-worker
     build:
       context: .
       target: worker-dev
@@ -55,9 +59,10 @@ services:
       - ./worker/:/worker/
       - relay_media:/app/media
     environment:
-      GO_SYMFONY_URL: http://hyvor-relay-backend
+      GO_SYMFONY_URL: http://hyvor-${COMPONENT_INSTANCE:-relay}-backend
       LOCAL_HTTP_ADDR: ":8085"
       # OUTGOING_SMTP_PORT: ":587"
+      DATABASE_URL: postgresql://postgres:postgres@hyvor-service-pgsql:5432/${COMPONENT_DB:-hyvor_relay}
       DEV_DNS_OVERRIDES: simulator.net=10.10.0.87
     ports:
       - "11025:25"
@@ -65,7 +70,7 @@ services:
     networks:
       hyvor-network:
         aliases:
-          - relay.hyvor.localhost # so that simulator can reach the worker
+          - ${COMPONENT_HOST:-relay.hyvor.localhost} # so that simulator can reach the worker
         ipv4_address: 10.10.0.86
 
   simulator:
