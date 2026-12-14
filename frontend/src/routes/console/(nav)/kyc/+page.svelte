@@ -19,7 +19,7 @@
 		Tag
 	} from '@hyvor/design/components';
 	import SingleBox from '../../@components/content/SingleBox.svelte';
-	import CardCollector from './CardCollector.svelte';
+	import PaymentMethodCollector from './PaymentMethodCollector.svelte';
 	import { getAppConfig, kycStatusStore } from '../../lib/stores/consoleStore';
 	import { getKyc, getKycCountries, submitKyc } from '../../lib/actions/kycActions';
 	import type { Kyc, KycAccountType, KycContentOwnership, KycPlan } from '../../types';
@@ -71,7 +71,7 @@
 	const selectedPlanName = $derived(plans.find((p) => p.id === plan)?.name ?? 'Starter');
 
 	let detailsConfirmed = $state(false);
-	let cardAdded = $state(false);
+	let paymentMethodAdded = $state(false);
 
 	let accountType = $state<KycAccountType>('business');
 	let name = $state('');
@@ -134,8 +134,8 @@
 			? formUnchanged
 				? 'Update your details before resubmitting'
 				: null
-			: !cardAdded
-				? 'Save your card to proceed'
+			: !paymentMethodAdded
+				? 'Save your payment method to proceed'
 				: formUnchanged
 					? 'Update your details before resubmitting'
 					: null
@@ -283,7 +283,7 @@
 	}
 
 	function handleSubmit() {
-		if (saving || (!isApproved && !cardAdded) || formUnchanged) {
+		if (saving || (!isApproved && !paymentMethodAdded) || formUnchanged) {
 			return;
 		}
 
@@ -316,11 +316,11 @@
 			});
 	}
 
-	function handleCardAdded() {
-		toast.success('Card added successfully.');
+	function handlePaymentMethodAdded() {
+		toast.success('Payment method added successfully.');
 	}
 
-	function handleCardError(message: string) {
+	function handlePaymentMethodError(message: string) {
 		toast.error(message);
 	}
 </script>
@@ -329,9 +329,9 @@
 	<div class="top">
 		<h1>KYC Verification</h1>
 		<p class="subtitle">
-			We need a few details about you or your business, along with your payment details,
-			before you can send emails on Hyvor Relay Cloud. This helps us verify legitimate senders
-			and prevent misuse of the platform.
+			We need a few details about you or your business, along with your payment details, before you
+			can send emails on Hyvor Relay Cloud. This helps us verify legitimate senders and prevent
+			misuse of the platform.
 		</p>
 	</div>
 
@@ -381,16 +381,15 @@
 				{#if existingKyc?.status === 'pending'}
 					<div class="callout-wrap">
 						<Callout type="info">
-							Your KYC submission is under review. You can still update the details
-							below and resubmit while it's pending.
+							Your KYC submission is under review. You can still update the details below and
+							resubmit while it's pending.
 						</Callout>
 					</div>
 				{:else if existingKyc?.status === 'approved'}
 					<div class="callout-wrap">
 						<Callout type="success">
-							Your KYC has been approved. If any of your details have changed, please
-							update them below and resubmit for review. Thank you for keeping your
-							information up to date.
+							Your KYC has been approved. If any of your details have changed, please update them
+							below and resubmit for review. Thank you for keeping your information up to date.
 						</Callout>
 					</div>
 				{:else if existingKyc?.status === 'rejected'}
@@ -412,18 +411,10 @@
 					>
 						<InputGroup>
 							<span class="radio-wrap">
-								<Radio
-									name="account-type"
-									value="individual"
-									bind:group={accountType}
-								>
+								<Radio name="account-type" value="individual" bind:group={accountType}>
 									Individual
 								</Radio>
-								<Radio
-									name="account-type"
-									value="business"
-									bind:group={accountType}
-								>
+								<Radio name="account-type" value="business" bind:group={accountType}>
 									Business
 								</Radio>
 							</span>
@@ -431,8 +422,7 @@
 					</SplitControl>
 
 					<SplitControl
-						label={(accountType === 'individual' ? 'Full name' : 'Business name') +
-							' *'}
+						label={(accountType === 'individual' ? 'Full name' : 'Business name') + ' *'}
 						caption={accountType === 'individual'
 							? 'Your full legal name'
 							: "Your company or organization's legal name"}
@@ -451,8 +441,7 @@
 
 					<SplitControl
 						label="Country *"
-						caption={'Country of ' +
-							(accountType === 'individual' ? 'residence' : 'incorporation')}
+						caption={'Country of ' + (accountType === 'individual' ? 'residence' : 'incorporation')}
 					>
 						<FormControl>
 							<Select
@@ -494,11 +483,7 @@
 							' website'}
 					>
 						<FormControl>
-							<TextInput
-								bind:value={website}
-								block
-								placeholder="https://example.com"
-							/>
+							<TextInput bind:value={website} block placeholder="https://example.com" />
 							{#if errors.website}
 								<Validation state="error">{errors.website}</Validation>
 							{/if}
@@ -510,22 +495,14 @@
 						caption="Who should we contact if there's an issue with your approval or we need more information?"
 					>
 						<FormControl>
-							<TextInput
-								bind:value={email}
-								block
-								type="email"
-								placeholder="you@example.com"
-							/>
+							<TextInput bind:value={email} block type="email" placeholder="you@example.com" />
 							{#if errors.email}
 								<Validation state="error">{errors.email}</Validation>
 							{/if}
 						</FormControl>
 					</SplitControl>
 
-					<SplitControl
-						label="Email Content *"
-						caption="Who writes the email content you send?"
-					>
+					<SplitControl label="Email Content *" caption="Who writes the email content you send?">
 						<FormControl>
 							<div class="option-list">
 								<div class="option">
@@ -536,9 +513,8 @@
 										Our team
 									</Checkbox>
 									<p class="option-desc">
-										Our team or trusted partners create and own the email
-										content that we send. E.g., your own welcome emails,
-										newsletters.
+										Our team or trusted partners create and own the email content that we send.
+										E.g., your own welcome emails, newsletters.
 									</p>
 								</div>
 								<div class="option">
@@ -549,8 +525,8 @@
 										Our clients
 									</Checkbox>
 									<p class="option-desc">
-										Our clients provide the email content. E.g., you work as a
-										newsletter platform for your clients.
+										Our clients provide the email content. E.g., you work as a newsletter platform
+										for your clients.
 									</p>
 								</div>
 							</div>
@@ -562,9 +538,9 @@
 						{#if contentOwnership.includes('third_party')}
 							<div class="callout-wrap-top">
 								<Callout type="danger">
-									We are currently not accepting use by third parties outside you
-									or your organization's employees. Please check back later or
-									consider self-hosting Hyvor Relay for other use cases.
+									We are currently not accepting use by third parties outside you or your
+									organization's employees. Please check back later or consider self-hosting Hyvor
+									Relay for other use cases.
 								</Callout>
 							</div>
 						{/if}
@@ -576,30 +552,27 @@
 								<div class="option">
 									<Checkbox
 										checked={sendingTransactional}
-										on:change={() =>
-											(sendingTransactional = !sendingTransactional)}
+										on:change={() => (sendingTransactional = !sendingTransactional)}
 									>
 										Transactional
 									</Checkbox>
 
 									<p class="option-desc">
-										Emails are sent as part of a transaction or triggered by
-										user actions. E.g., order confirmations, password resets.
+										Emails are sent as part of a transaction or triggered by user actions. E.g.,
+										order confirmations, password resets.
 									</p>
 								</div>
 								<div class="option">
 									<Checkbox
 										checked={sendingDistributional}
-										on:change={() =>
-											(sendingDistributional = !sendingDistributional)}
+										on:change={() => (sendingDistributional = !sendingDistributional)}
 									>
 										Distributional
 									</Checkbox>
 
 									<p class="option-desc">
-										Emails are sent to a distribution list or multiple
-										recipients for informational purposes. E.g., newsletters,
-										announcements.
+										Emails are sent to a distribution list or multiple recipients for informational
+										purposes. E.g., newsletters, announcements.
 									</p>
 								</div>
 							</div>
@@ -609,17 +582,13 @@
 						</FormControl>
 					</SplitControl>
 
-					<SplitControl
-						label="Use case *"
-						caption="Describe your use case for Hyvor Relay"
-					>
+					<SplitControl label="Use case *" caption="Describe your use case for Hyvor Relay">
 						{#if sendingDistributional}
 							<div class="callout-wrap-bottom">
 								<Callout type="info">
-									Describe your use case in detail. Include the type of content
-									you'll send (e.g.newsletters, announcements, marketing
-									campaigns), how recipients opted in to receive emails, your
-									expected sending volume and frequency, and the platform or
+									Describe your use case in detail. Include the type of content you'll send
+									(e.g.newsletters, announcements, marketing campaigns), how recipients opted in to
+									receive emails, your expected sending volume and frequency, and the platform or
 									application they'll be sent from.
 								</Callout>
 							</div>
@@ -634,13 +603,13 @@
 			{:else if currentStep === 2}
 				<div class="plans-wrap">
 					<p class="plans-intro">
-						Choose the plan to start with. It will be activated once your KYC is
-						approved and your card will be charged then. You can change your plan later.
+						Choose the plan to start with. It will be activated once your KYC is approved and your
+						payment method will be charged then. You can change your plan later.
 					</p>
 					<div class="callout-wrap">
 						<Callout type="info">
-							Early access pricing is available until 31 January 2027. If you
-							subscribe during early access, you keep the plan price indefinitely.
+							Early access pricing is available until 31 January 2027. If you subscribe during early
+							access, you keep the plan price indefinitely.
 						</Callout>
 					</div>
 					<div class="plans">
@@ -683,34 +652,33 @@
 					{:else if existingKyc?.status === 'approved' && formUnchanged}
 						<div class="callout-wrap">
 							<Callout type="success">
-								Your KYC has been approved. Your card will be charged automatically
-								for the {selectedPlanName} plan subscription. You may change your plan
-								at <a href="/console/billing"> Billing</a> later. You can still update
-								your details and resubmit if anything has changed.
+								Your KYC has been approved. Your payment method will be charged automatically for
+								the {selectedPlanName} plan subscription. You may change your plan at
+								<a href="/console/billing"> Billing</a> later. You can still update your details and resubmit
+								if anything has changed.
 							</Callout>
 						</div>
 					{:else if existingKyc?.status === 'pending'}
 						<div class="callout-wrap">
 							<Callout type="info">
-								Your KYC submission is under review. You can still update your
-								details and resubmit.
+								Your KYC submission is under review. You can still update your details and resubmit.
 							</Callout>
 						</div>
 					{:else if !existingKyc}
 						<div class="callout-wrap">
 							<Callout type="info">
-								Add your payment details below, then submit to complete your KYC
-								verification. Your card will be charged automatically for the {selectedPlanName}
+								Add your payment details below, then submit to complete your KYC verification. Your
+								payment method will be charged automatically for the {selectedPlanName}
 								plan once it's approved.
 							</Callout>
 						</div>
 					{/if}
 
 					<div class="payment-box">
-						<CardCollector
-							onSuccess={handleCardAdded}
-							onError={handleCardError}
-							bind:cardAdded
+						<PaymentMethodCollector
+							onSuccess={handlePaymentMethodAdded}
+							onError={handlePaymentMethodError}
+							bind:paymentMethodAdded
 						/>
 					</div>
 				</div>
@@ -726,9 +694,7 @@
 					<Button
 						color="accent"
 						variant="fill"
-						disabled={saving ||
-							formUnchanged ||
-							contentOwnership.includes('third_party')}
+						disabled={saving || formUnchanged || contentOwnership.includes('third_party')}
 						on:click={handleDetailsSubmit}
 					>
 						{saving ? 'Submitting...' : 'Resubmit KYC'}
@@ -750,14 +716,11 @@
 			{:else}
 				<Button variant="outline" color="gray" on:click={() => goToStep(2)}>Back</Button>
 				<div class="submit-wrap">
-					<Tooltip
-						text={submitDisabledReason ?? ''}
-						disabled={submitDisabledReason === null}
-					>
+					<Tooltip text={submitDisabledReason ?? ''} disabled={submitDisabledReason === null}>
 						<Button
 							color="accent"
 							variant="fill"
-							disabled={saving || !cardAdded || formUnchanged}
+							disabled={saving || !paymentMethodAdded || formUnchanged}
 							on:click={handleSubmit}
 						>
 							{saving ? 'Submitting...' : existingKyc ? 'Resubmit KYC' : 'Submit KYC'}
