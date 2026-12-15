@@ -228,6 +228,23 @@ class CreateApiKeyTest extends WebTestCase
         $this->assertHasViolation('scopes[2]', 'The value you selected is not a valid choice.');
     }
 
+    public function test_create_api_key_rejects_org_scope(): void
+    {
+        $project = ProjectFactory::createOne();
+
+        $response = $this->consoleApi(
+            $project,
+            'POST',
+            '/api-keys',
+            [
+                'name' => 'Test name',
+                'scopes' => ['sends.read', 'org.projects.create']
+            ]
+        );
+        $this->assertSame(422, $response->getStatusCode());
+        $this->assertHasViolation('scopes[1]', 'The value you selected is not a valid choice.');
+    }
+
     public function test_create_api_key_reaching_limit(): void
     {
         $project = ProjectFactory::createOne();

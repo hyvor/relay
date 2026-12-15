@@ -2,6 +2,7 @@
 
 namespace App\Api\Console\Input;
 
+use App\Service\ApiKey\ApiKeyService;
 use Hyvor\Internal\CloudApi\Scope\RelayScope;
 use App\Validator\AllowedIpsConstraint;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -38,7 +39,7 @@ class CreateApiKeyInput
      */
     public static function getScopeValues(): array
     {
-        return array_column(RelayScope::cases(), 'value');
+        return ApiKeyService::getAllowedScopes();
     }
 
     #[Assert\Callback]
