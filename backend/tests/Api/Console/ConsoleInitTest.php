@@ -83,7 +83,9 @@ class ConsoleInitTest extends WebTestCase
         $this->assertIsArray($json['config']['app']);
         $this->assertFalse($json['config']['app']['send_restricted']);
 
+        $this->assertIsArray($json['config']['app']['api_keys']);
         $apiKeyScopes = $json['config']['app']['api_keys']['scopes'];
+        $this->assertIsArray($apiKeyScopes);
         $this->assertContains('sends.send', $apiKeyScopes);
         $this->assertNotContains('org.projects.create', $apiKeyScopes);
     }
