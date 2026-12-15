@@ -2,6 +2,7 @@
 
 namespace App\Api\Console\Controller;
 
+use App\Service\ApiKey\ApiKeyService;
 use Hyvor\Internal\CloudApi\Scope\RelayScope;
 use App\Api\Console\Object\ProjectObject;
 use App\Api\Console\Object\ProjectUserObject;
@@ -123,7 +124,7 @@ class ConsoleController extends AbstractController
                         'events' => array_map(fn($event) => $event->value, WebhooksEventEnum::cases()),
                     ],
                     'api_keys' => [
-                        'scopes' => array_map(fn($scope) => $scope->value, RelayScope::cases()),
+                        'scopes' => ApiKeyService::getAllowedScopes(),
                     ],
                     'send_restricted' => $org !== null &&
                         $this->internalConfig->getDeployment()->isCloud() &&

@@ -42,20 +42,20 @@ class ConsoleInitTest extends WebTestCase
         );
 
         $this->client->getCookieJar()->set(new Cookie('authsess', 'validSession'));
-		SudoUserFactory::createOne(['user_id' => 1]);
+        SudoUserFactory::createOne(['user_id' => 1]);
 
         ProjectUserFactory::createMany(5, [
-			'user_id' => 1,
-			'project' => ProjectFactory::new([
-				'organization_id' => 1
-			])
+            'user_id' => 1,
+            'project' => ProjectFactory::new([
+                'organization_id' => 1
+            ])
         ]);
 
         ProjectUserFactory::createMany(2, [
-			'user_id' => 2,
-			'project' => ProjectFactory::new([
-				'organization_id' => 1
-			])
+            'user_id' => 2,
+            'project' => ProjectFactory::new([
+                'organization_id' => 1
+            ])
         ]);
 
         ProjectUserFactory::createMany(2, [
@@ -82,6 +82,10 @@ class ConsoleInitTest extends WebTestCase
         $this->assertTrue($json['config']['user']['is_sudo']);
         $this->assertIsArray($json['config']['app']);
         $this->assertFalse($json['config']['app']['send_restricted']);
+
+        $apiKeyScopes = $json['config']['app']['api_keys']['scopes'];
+        $this->assertContains('sends.send', $apiKeyScopes);
+        $this->assertNotContains('org.projects.create', $apiKeyScopes);
     }
 
     public function test_init_console_send_restricted_in_cloud(): void
