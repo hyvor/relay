@@ -20,7 +20,22 @@ class ApiKeyService
 
     public function __construct(
         private EntityManagerInterface $em,
-    ) {
+    ) {}
+
+    /**
+     * @return list<string>
+     */
+    public static function getAllowedScopes(): array
+    {
+        return array_values(
+            array_map(
+                fn(RelayScope $scope) => $scope->value,
+                array_filter(
+                    RelayScope::cases(),
+                    fn(RelayScope $scope) => !$scope->isOrgLevel(),
+                )
+            )
+        );
     }
 
     /**

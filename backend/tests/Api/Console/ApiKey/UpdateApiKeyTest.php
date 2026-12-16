@@ -187,4 +187,26 @@ class UpdateApiKeyTest extends WebTestCase
         $this->assertSame(422, $response->getStatusCode());
         $this->assertHasViolation('allowed_ips[0]');
     }
+
+    public function test_update_rejects_org_scope(): void
+    {
+        $project = ProjectFactory::createOne();
+
+        $apiKey = ApiKeyFactory::createOne([
+            'project' => $project,
+            'scopes' => ['sends.read'],
+        ]);
+
+        $response = $this->consoleApi(
+            $project,
+            'PATCH',
+            '/api-keys/' . $apiKey->getId(),
+            [
+                'scopes' => ['sends.read', 'org.projects.create'],
+            ]
+        );
+
+        $this->assertSame(422, $response->getStatusCode());
+        $this->assertHasViolation('scopes[1]', 'The value you selected is not a valid choice.');
+    }
 }

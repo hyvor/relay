@@ -1806,7 +1806,8 @@
                 "issues": "https://github.com/hyvor/internal/issues",
                 "source": "https://github.com/hyvor/internal/tree/4.1.23"
             },
-            "time": "2026-12-11T10:06:46+00:00"
+            "time": "2026-12-11T10:06:46+00:00",
+            "published-time": "2026-12-11T11:27:11+00:00"
         },
         {
             "name": "illuminate/collections",
