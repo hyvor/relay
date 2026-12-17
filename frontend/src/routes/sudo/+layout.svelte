@@ -26,6 +26,7 @@
 	import IconCardList from '@hyvor/icons/IconCardList';
 	import IconPersonBadge from '@hyvor/icons/IconPersonBadge';
 	import IconGraphUp from '@hyvor/icons/IconGraphUp';
+	import IconBuilding from '@hyvor/icons/IconBuilding';
 
 	dayjs.extend(relativeTime);
 
@@ -147,6 +148,15 @@
 
 									<div class="section-div"></div>
 
+									<NavLink
+										href="/sudo/orgs"
+										active={page.url.pathname.startsWith('/sudo/orgs')}
+									>
+										{#snippet start()}
+											<IconBuilding />
+										{/snippet}
+										Organizations
+									</NavLink>
 									<NavLink
 										href="/sudo/projects"
 										active={page.url.pathname.startsWith('/sudo/projects')}

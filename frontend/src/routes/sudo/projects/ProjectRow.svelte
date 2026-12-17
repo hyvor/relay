@@ -51,8 +51,11 @@
 			<span class="muted">—</span>
 		{/if}
 	</div>
-	<div>
+	<div class="tags">
 		<Tag size="x-small">{project.send_type}</Tag>
+		{#if project.send_paused_at !== null}
+			<Tag size="x-small" color="red">Sending paused</Tag>
+		{/if}
 	</div>
 </a>
 
@@ -96,5 +99,10 @@
 	}
 	.view-button {
 		margin-top: 3px;
+	}
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px;
 	}
 </style>

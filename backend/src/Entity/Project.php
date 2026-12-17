@@ -37,6 +37,9 @@ class Project
     #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
     private ?Queue $queue = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?\DateTimeImmutable $send_paused_at = null;
+
     public function __construct() {}
 
     public function getId(): int
@@ -125,5 +128,21 @@ class Project
     {
         $this->queue = $queue;
         return $this;
+    }
+
+    public function getSendPausedAt(): ?\DateTimeImmutable
+    {
+        return $this->send_paused_at;
+    }
+
+    public function setSendPausedAt(?\DateTimeImmutable $sendPausedAt): static
+    {
+        $this->send_paused_at = $sendPausedAt;
+        return $this;
+    }
+
+    public function isSendPaused(): bool
+    {
+        return $this->send_paused_at !== null;
     }
 }

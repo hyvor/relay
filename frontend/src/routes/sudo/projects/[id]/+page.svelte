@@ -5,6 +5,7 @@
 	import dayjs from 'dayjs';
 	import { onMount } from 'svelte';
 	import SingleBox from '../../SingleBox.svelte';
+	import SendPauseControl from '../../SendPauseControl.svelte';
 	import { getProjectById } from '../../sudoActions';
 	import { flagByCountryCode } from '#lib/helpers/countryCode.ts';
 	import type { Organization, SudoProject } from '../../sudoTypes';
@@ -80,8 +81,16 @@
 								<div class="muted">{org.billing_email}</div>
 							{/if}
 
-							{#if $sudoConfigStore.deployment === 'cloud'}
-								<div class="org-link">
+							<div class="org-link">
+								<Button
+									as="a"
+									href="/sudo/orgs/{org.id}"
+									size="x-small"
+									color="input"
+								>
+									Relay Org &rarr;
+								</Button>
+								{#if $sudoConfigStore.deployment === 'cloud'}
 									<Button
 										as="a"
 										href="https://hyvor.com/sudo/core/organizations/{org.id}"
@@ -89,12 +98,14 @@
 										target="_blank"
 										color="input"
 									>
-										Org &rarr;
+										Core &rarr;
 									</Button>
-								</div>
-							{/if}
+								{/if}
+							</div>
 						{:else if project.organization_id !== null}
-							#{project.organization_id}
+							<a class="org-id-link" href="/sudo/orgs/{project.organization_id}">
+								#{project.organization_id}
+							</a>
 						{:else}
 							—
 						{/if}
@@ -116,6 +127,16 @@
 								<span class="muted">Not assigned yet</span>
 							</Tooltip>
 						{/if}
+					</div>
+				</div>
+				<div class="field">
+					<div class="label">Sending</div>
+					<div class="value">
+						<SendPauseControl
+							type="project"
+							id={project.id}
+							bind:pausedAt={project.send_paused_at}
+						/>
 					</div>
 				</div>
 				<div class="field">
@@ -180,6 +201,11 @@
 	}
 	.org-link {
 		margin-top: 4px;
+		display: flex;
+		gap: 4px;
+	}
+	.org-id-link:hover {
+		text-decoration: underline;
 	}
 
 	.dump-title {

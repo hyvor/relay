@@ -12,7 +12,7 @@
 	import IconX from '@hyvor/icons/IconX';
 	import { flagByCountryCode } from '#lib/helpers/countryCode.ts';
 	import { tick } from 'svelte';
-	import { getProjectOrganizations } from '../sudoActions';
+	import { getOrgs } from '../sudoActions';
 	import type { Organization } from '../sudoTypes';
 
 	interface Props {
@@ -25,6 +25,8 @@
 
 	let input = $state('');
 	let organizations: Organization[] = $state([]);
+	// cursor is tracked separately: orgs that could not be resolved are not listed
+	let lastId: number | null = $state(null);
 	let loaded = $state(false);
 	let loading = $state(false);
 	let loadingMore = $state(false);
@@ -60,12 +62,13 @@
 			loading = true;
 		}
 
-		const beforeId =
-			more && organizations.length > 0 ? organizations[organizations.length - 1].id : null;
+		const beforeId = more ? lastId : null;
 
 		try {
-			const page = await getProjectOrganizations(PER_PAGE, beforeId);
-			organizations = more ? [...organizations, ...page] : page;
+			const page = await getOrgs(PER_PAGE, beforeId);
+			const resolved = page.map((o) => o.org).filter((o): o is Organization => o !== null);
+			organizations = more ? [...organizations, ...resolved] : resolved;
+			lastId = page.length > 0 ? page[page.length - 1].id : lastId;
 			hasMore = page.length === PER_PAGE;
 			loaded = true;
 		} catch (error) {

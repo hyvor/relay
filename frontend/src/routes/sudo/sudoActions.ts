@@ -14,9 +14,11 @@ import type {
 	DebugIncomingEmail,
 	InfrastructureBounce,
 	TlsCertificate,
-	Organization,
 	SudoProjectsResponse,
+	SudoProject,
 	SudoProjectResponse,
+	SudoOrg,
+	SudoOrgResponse,
 	SudoSendsResponse,
 	SudoSendResponse,
 	SudoKycsResponse,
@@ -255,16 +257,50 @@ export function getProjects(
 	});
 }
 
-export function getProjectOrganizations(limit: number, before_id: number | null = null) {
-	return sudoApi.get<Organization[]>({
-		endpoint: '/projects/organizations',
-		data: { limit, before_id }
-	});
-}
-
 export function getProjectById(id: number) {
 	return sudoApi.get<SudoProjectResponse>({
 		endpoint: `/projects/${id}`
+	});
+}
+
+export function pauseProjectSending(id: number) {
+	return sudoApi.post<SudoProject>({
+		endpoint: `/projects/${id}/pause-sending`
+	});
+}
+
+export function resumeProjectSending(id: number) {
+	return sudoApi.post<SudoProject>({
+		endpoint: `/projects/${id}/resume-sending`
+	});
+}
+
+export function getOrgs(
+	limit: number,
+	before_id: number | null = null,
+	send_paused: boolean = false
+) {
+	return sudoApi.get<SudoOrg[]>({
+		endpoint: '/orgs',
+		data: { limit, before_id, send_paused: send_paused ? 1 : 0 }
+	});
+}
+
+export function getOrg(id: number) {
+	return sudoApi.get<SudoOrgResponse>({
+		endpoint: `/orgs/${id}`
+	});
+}
+
+export function pauseOrgSending(id: number) {
+	return sudoApi.post<SudoOrg>({
+		endpoint: `/orgs/${id}/pause-sending`
+	});
+}
+
+export function resumeOrgSending(id: number) {
+	return sudoApi.post<SudoOrg>({
+		endpoint: `/orgs/${id}/resume-sending`
 	});
 }
 

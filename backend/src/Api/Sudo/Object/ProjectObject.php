@@ -13,6 +13,7 @@ class ProjectObject
     public ?int $organization_id;
     public string $send_type;
     public ?QueueObject $queue;
+    public ?int $send_paused_at;
 
     public function __construct(Project $project)
     {
@@ -25,5 +26,7 @@ class ProjectObject
 
         $queue = $project->getQueue();
         $this->queue = $queue !== null ? new QueueObject($queue) : null;
+
+        $this->send_paused_at = $project->getSendPausedAt()?->getTimestamp();
     }
 }

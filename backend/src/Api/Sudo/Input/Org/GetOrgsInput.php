@@ -1,10 +1,10 @@
 <?php
 
-namespace App\Api\Sudo\Input\Project;
+namespace App\Api\Sudo\Input\Org;
 
 use Symfony\Component\Validator\Constraints as Assert;
 
-class GetProjectOrganizationsInput
+class GetOrgsInput
 {
 
     #[Assert\PositiveOrZero]
@@ -12,5 +12,10 @@ class GetProjectOrganizationsInput
     public int $limit = 50;
 
     public ?int $before_id = null;
+
+    /**
+     * Only list organizations with sending paused
+     */
+    public bool $send_paused = false;
 
 }

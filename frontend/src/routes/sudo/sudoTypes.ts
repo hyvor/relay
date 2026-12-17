@@ -238,6 +238,7 @@ export interface SudoProject {
 	organization_id: number | null;
 	send_type: 'transactional' | 'distributional';
 	queue: Queue | null;
+	send_paused_at: number | null;
 }
 
 export interface Organization {
@@ -257,6 +258,22 @@ export interface SudoProjectsResponse {
 export interface SudoProjectResponse {
 	project: SudoProject;
 	org: Organization | null;
+}
+
+/**
+ * An organization as Relay sees it.
+ * `org` is null when the details could not be resolved from HYVOR core.
+ */
+export interface SudoOrg {
+	id: number;
+	org: Organization | null;
+	projects_count: number;
+	send_paused_at: number | null;
+}
+
+export interface SudoOrgResponse {
+	org: SudoOrg;
+	projects: SudoProject[];
 }
 
 // KYC

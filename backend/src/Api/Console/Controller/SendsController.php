@@ -23,6 +23,7 @@ use App\Service\Send\Exception\SendContentStorageException;
 use App\Service\Send\SendContentStorage;
 use App\Service\Send\SendLimits;
 use App\Service\Send\SendService;
+use App\Service\SendPause\SendPauseService;
 use App\Service\SendAttempt\SendAttemptService;
 use App\Service\SendFeedback\SendFeedbackService;
 use Nelmio\ApiDocBundle\Attribute\Model;
@@ -52,6 +53,7 @@ class SendsController extends AbstractController
         private DomainService $domainService,
         private ProjectQueueResolver $projectQueueResolver,
         private EventDispatcherInterface $ed,
+        private SendPauseService $sendPauseService,
     ) {}
 
     #[Route("/sends", methods: "POST")]
@@ -75,6 +77,8 @@ class SendsController extends AbstractController
         Project $project,
         #[MapRequestPayload] SendEmailInput $sendEmailInput
     ): JsonResponse {
+        $this->throwIfSendPaused($project);
+
         $fromAddress = $sendEmailInput->getFromAddress();
 
         $domainName = EmailAddressFormat::getDomainFromEmail($fromAddress->getAddress());
@@ -274,6 +278,8 @@ class SendsController extends AbstractController
         Send $send,
         #[MapRequestPayload] RetrySendInput $input
     ): JsonResponse {
+        $this->throwIfSendPaused($send->getProject());
+
         if ($send->getQueued()) {
             // Send is already queued, update send_after to now
             $this->sendService->sendNow($send);
@@ -400,5 +406,14 @@ class SendsController extends AbstractController
         }
 
         return $this->json(new SendContentObject($content));
+    }
+
+    private function throwIfSendPaused(Project $project): void
+    {
+        $error = $this->sendPauseService->getSendPausedError($project);
+
+        if ($error !== null) {
+            throw new BadRequestException($error);
+        }
     }
 }

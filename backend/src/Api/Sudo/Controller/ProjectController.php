@@ -2,12 +2,12 @@
 
 namespace App\Api\Sudo\Controller;
 
-use App\Api\Sudo\Input\Project\GetProjectOrganizationsInput;
 use App\Api\Sudo\Input\Project\GetProjectsInput;
 use App\Api\Sudo\Object\OrganizationObject;
 use App\Api\Sudo\Object\ProjectObject;
 use App\Entity\Project;
 use App\Service\Project\ProjectService;
+use App\Service\SendPause\SendPauseService;
 use App\Service\Sudo\SudoPermission;
 use Hyvor\Internal\Auth\AuthInterface;
 use Hyvor\Internal\Auth\Dto\Organization;
@@ -25,6 +25,7 @@ class ProjectController extends AbstractController
     public function __construct(
         private ProjectService $projectService,
         private AuthInterface $auth,
+        private SendPauseService $sendPauseService,
     ) {}
 
     #[Route('/projects', methods: 'GET')]
@@ -53,37 +54,10 @@ class ProjectController extends AbstractController
         ]);
     }
 
-    #[Route('/projects/organizations', methods: 'GET')]
-    public function getProjectOrganizations(#[MapQueryString] GetProjectOrganizationsInput $input): JsonResponse
-    {
-        $orgIds = $this->projectService->getDistinctOrganizationIds($input->limit, $input->before_id);
-
-        if ($orgIds === []) {
-            return $this->json([]);
-        }
-
-        $organizations = $this->auth->organizations($orgIds, includeBillingInfo: true);
-
-        // Preserve the id-descending order so the client can use the last id
-        // as the cursor for the next page.
-        $result = [];
-        foreach ($orgIds as $orgId) {
-            if (isset($organizations[$orgId])) {
-                $result[] = new OrganizationObject($organizations[$orgId]);
-            }
-        }
-
-        return $this->json($result);
-    }
-
     #[Route('/projects/{id}', requirements: ['id' => Requirement::DIGITS], methods: 'GET')]
     public function getProject(int $id): JsonResponse
     {
-        $project = $this->projectService->getProjectById($id);
-
-        if ($project === null) {
-            throw new NotFoundHttpException("Project $id not found");
-        }
+        $project = $this->getProjectOr404($id);
 
         $organizations = $this->resolveOrganizations([$project]);
         $orgId = $project->getOrganizationId();
@@ -95,6 +69,33 @@ class ProjectController extends AbstractController
             'project' => new ProjectObject($project),
             'org' => $org,
         ]);
+    }
+
+    #[Route('/projects/{id}/pause-sending', requirements: ['id' => Requirement::DIGITS], methods: 'POST')]
+    public function pauseSending(int $id): JsonResponse
+    {
+        $project = $this->getProjectOr404($id);
+        $this->sendPauseService->pauseProject($project);
+        return $this->json(new ProjectObject($project));
+    }
+
+    #[Route('/projects/{id}/resume-sending', requirements: ['id' => Requirement::DIGITS], methods: 'POST')]
+    public function resumeSending(int $id): JsonResponse
+    {
+        $project = $this->getProjectOr404($id);
+        $this->sendPauseService->resumeProject($project);
+        return $this->json(new ProjectObject($project));
+    }
+
+    private function getProjectOr404(int $id): Project
+    {
+        $project = $this->projectService->getProjectById($id);
+
+        if ($project === null) {
+            throw new NotFoundHttpException("Project $id not found");
+        }
+
+        return $project;
     }
 
     /**
