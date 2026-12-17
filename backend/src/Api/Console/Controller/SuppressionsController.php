@@ -4,16 +4,16 @@ namespace App\Api\Console\Controller;
 
 use Hyvor\Internal\CloudApi\Scope\RelayScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
+use App\Api\Console\Input\GetSuppressionsInput;
 use App\Api\Console\Object\SuppressionObject;
 use App\Entity\Project;
 use App\Entity\Suppression;
-use App\Entity\Type\SuppressionReason;
 use App\Service\Suppression\SuppressionService;
 use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\Routing\Attribute\Route;
 
 class SuppressionsController extends AbstractController
@@ -37,25 +37,11 @@ class SuppressionsController extends AbstractController
             items: new OA\Items(ref: new Model(type: SuppressionObject::class))
         )
     )]
-    public function list(Request $request, Project $project): JsonResponse
+    public function list(Project $project, #[MapQueryString] GetSuppressionsInput $input): JsonResponse
     {
-        $limit = $request->query->getInt("limit", 50);
-        $offset = $request->query->getInt("offset", 0);
-
-        $emailSearch = null;
-        if ($request->query->has('email')) {
-            $emailSearch = $request->query->getString('email');
-        }
-
-        $reason = null;
-        if ($request->query->has('reason')) {
-            $reasonValue = $request->query->getString('reason');
-            $reason = SuppressionReason::tryFrom($reasonValue);
-        }
-
         $suppressions = $this
             ->suppressionService
-            ->getSuppressionsForProject($project, $emailSearch, $reason, $limit, $offset)
+            ->getSuppressionsForProject($project, $input->email, $input->reason, $input->limit, $input->offset)
             ->map(fn($suppresion) => new SuppressionObject($suppresion));
 
         return $this->json($suppressions);

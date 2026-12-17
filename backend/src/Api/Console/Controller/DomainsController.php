@@ -6,6 +6,7 @@ use Hyvor\Internal\CloudApi\Scope\RelayScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
 use App\Api\Console\Input\Domain\DomainCreateInput;
 use App\Api\Console\Input\Domain\DomainIdOrDomainInput;
+use App\Api\Console\Input\Domain\GetDomainsInput;
 use App\Api\Console\Object\DomainObject;
 use App\Entity\Domain;
 use App\Entity\Project;
@@ -19,7 +20,6 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
@@ -49,21 +49,13 @@ class DomainsController extends AbstractController
             items: new OA\Items(ref: new Model(type: DomainObject::class))
         )
     )]
-    public function list(Project $project, Request $request): JsonResponse
+    public function list(Project $project, #[MapQueryString] GetDomainsInput $input): JsonResponse
     {
-        $limit = $request->query->getInt('limit', 50);
-        $offset = $request->query->getInt('offset', 0);
-
-        $search = null;
-        if ($request->query->has('search')) {
-            $search = $request->query->getString('search');
-        }
-
         $domains = $this->domainService->getProjectDomains(
             $project,
-            $search,
-            $limit,
-            $offset
+            $input->search,
+            $input->limit,
+            $input->offset
         )->map(fn(Domain $domain) => new DomainObject($domain));
 
         return $this->json($domains);
