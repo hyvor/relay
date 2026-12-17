@@ -67,6 +67,13 @@ export async function getSections(lang: string): Promise<NavSectionConfig[]> {
           description: s.descriptions.simulator,
           content: await getComponent("Simulator"),
         },
+        {
+          type: "page",
+          slug: "mcp",
+          name: s.pages.mcp,
+          description: s.descriptions.mcp,
+          content: await getComponent("Mcp"),
+        },
       ],
     },
     {
