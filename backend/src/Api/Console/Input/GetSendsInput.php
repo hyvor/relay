@@ -12,13 +12,13 @@ class GetSendsInput
 
     public ?SendRecipientStatus $status = null;
 
-    public ?string $from_search = null;
+    public ?string $from = null;
 
-    public ?string $to_search = null;
+    public ?string $to = null;
 
-    public ?string $subject_search = null;
+    public ?string $subject = null;
 
-    public ?string $date_from_search = null;
+    public ?string $date_from = null;
 
-    public ?string $date_to_search = null;
+    public ?string $date_to = null;
 }

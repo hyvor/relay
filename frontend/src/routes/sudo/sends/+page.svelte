@@ -55,11 +55,11 @@
 		return getSends({
 			project_id: selectedProject?.id ?? null,
 			status,
-			from_search: fromSearch || null,
-			to_search: toSearch || null,
-			subject_search: subjectSearch || null,
-			date_from_search: dateFromSearch,
-			date_to_search: dateToSearch,
+			from: fromSearch || null,
+			to: toSearch || null,
+			subject: subjectSearch || null,
+			date_from: dateFromSearch,
+			date_to: dateToSearch,
 			limit: PER_PAGE,
 			before_id: beforeId
 		});

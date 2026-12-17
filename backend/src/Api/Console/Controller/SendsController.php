@@ -182,11 +182,11 @@ class SendsController extends AbstractController
             ->getSends(
                 $project,
                 $input->status,
-                $input->from_search,
-                $input->to_search,
-                $input->subject_search,
-                $input->date_from_search,
-                $input->date_to_search,
+                $input->from,
+                $input->to,
+                $input->subject,
+                $input->date_from,
+                $input->date_to,
                 $input->limit,
                 $input->before_id
             )

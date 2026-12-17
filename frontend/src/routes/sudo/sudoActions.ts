@@ -203,11 +203,11 @@ export function generateMailCert() {
 export function getSends(opts: {
 	project_id: number | null;
 	status: SendRecipientStatus | null;
-	from_search: string | null;
-	to_search: string | null;
-	subject_search: string | null;
-	date_from_search: string | null;
-	date_to_search: string | null;
+	from: string | null;
+	to: string | null;
+	subject: string | null;
+	date_from: string | null;
+	date_to: string | null;
 	limit: number;
 	before_id: number | null;
 }) {

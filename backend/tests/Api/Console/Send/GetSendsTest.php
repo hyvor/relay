@@ -210,7 +210,7 @@ class GetSendsTest extends WebTestCase
         $response = $this->consoleApi(
             $project,
             'GET',
-            '/sends?from_search=thibault'
+            '/sends?from=thibault'
         );
 
         $this->assertSame(200, $response->getStatusCode());
@@ -258,7 +258,7 @@ class GetSendsTest extends WebTestCase
         $response = $this->consoleApi(
             $project,
             'GET',
-            '/sends?to_search=thibault'
+            '/sends?to=thibault'
         );
 
         $this->assertSame(200, $response->getStatusCode());
@@ -296,7 +296,7 @@ class GetSendsTest extends WebTestCase
         $response = $this->consoleApi(
             $project,
             'GET',
-            '/sends?subject_search=Hello'
+            '/sends?subject=Hello'
         );
 
         $this->assertSame(200, $response->getStatusCode());
@@ -327,7 +327,7 @@ class GetSendsTest extends WebTestCase
         $response = $this->consoleApi(
             $project,
             'GET',
-            '/sends?date_from_search=2025-01-01&date_to_search=2025-01-01'
+            '/sends?date_from=2025-01-01&date_to=2025-01-01'
         );
 
         $this->assertSame(200, $response->getStatusCode());
@@ -368,7 +368,7 @@ class GetSendsTest extends WebTestCase
         $response = $this->consoleApi(
             $project,
             'GET',
-            '/sends?date_from_search=2025-01-06&date_to_search=2025-01-12'
+            '/sends?date_from=2025-01-06&date_to=2025-01-12'
         );
 
         $this->assertSame(200, $response->getStatusCode());
