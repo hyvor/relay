@@ -475,9 +475,9 @@ class SendEmailTest extends WebTestCase
         }
 
         $this->assertArrayHasKey('x-custom-header', $storedContent->headers);
-        $this->assertSame('Custom Value', $storedContent->headers['x-custom-header']);
+        $this->assertSame(['Custom Value'], $storedContent->headers['x-custom-header']);
         $this->assertArrayHasKey('reply-to', $storedContent->headers);
-        $this->assertSame('no-reply@hyvor.com', $storedContent->headers['reply-to']);
+        $this->assertSame(['no-reply@hyvor.com'], $storedContent->headers['reply-to']);
 
         $raw = $storedContent->raw;
 

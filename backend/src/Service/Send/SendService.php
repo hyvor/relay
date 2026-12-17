@@ -70,9 +70,12 @@ class SendService
                 ->setParameter('beforeId', $beforeId);
         }
 
+        if ($status !== null || $toSearch !== null) {
+            $qb->join('s.recipients', 'r');
+        }
+
         if ($status !== null) {
-            $qb->join('s.recipients', 'r')
-                ->andWhere('r.status = :status')
+            $qb->andWhere('r.status = :status')
                 ->setParameter('status', $status->value);
         }
 
@@ -82,8 +85,7 @@ class SendService
         }
 
         if ($toSearch !== null) {
-            $qb->join('s.recipients', 'r')
-                ->andWhere('r.address LIKE :toSearch')
+            $qb->andWhere('r.address LIKE :toSearch')
                 ->setParameter('toSearch', '%' . $toSearch . '%');
         }
 

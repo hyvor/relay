@@ -8,7 +8,7 @@ class SendContentObject
 {
     public ?string $body_html;
     public ?string $body_text;
-    /** @var array<string, string> */
+    /** @var array<string, string[]> */
     public array $headers;
     public string $raw;
 

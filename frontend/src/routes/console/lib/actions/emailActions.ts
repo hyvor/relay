@@ -3,11 +3,11 @@ import consoleApi from '../consoleApi.svelte';
 
 export function getSends(
 	status: SendRecipientStatus | null,
-	from_search: string | null,
-	to_search: string | null,
-	subject_search: string | null,
-	date_from_search: string | null,
-	date_to_search: string | null,
+	from: string | null,
+	to: string | null,
+	subject: string | null,
+	date_from: string | null,
+	date_to: string | null,
 	limit: number,
 	before_id: number | null
 ) {
@@ -15,11 +15,11 @@ export function getSends(
 		endpoint: 'sends',
 		data: {
 			status,
-			from_search,
-			to_search,
-			subject_search,
-			date_from_search,
-			date_to_search,
+			from,
+			to,
+			subject,
+			date_from,
+			date_to,
 			limit,
 			before_id: before_id
 		}

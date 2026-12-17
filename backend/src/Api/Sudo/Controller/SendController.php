@@ -57,28 +57,28 @@ class SendController extends AbstractController
         }
 
         $fromSearch = null;
-        if ($request->query->has('from_search')) {
-            $fromSearch = $request->query->getString('from_search');
+        if ($request->query->has('from')) {
+            $fromSearch = $request->query->getString('from');
         }
 
         $toSearch = null;
-        if ($request->query->has('to_search')) {
-            $toSearch = $request->query->getString('to_search');
+        if ($request->query->has('to')) {
+            $toSearch = $request->query->getString('to');
         }
 
         $subjectSearch = null;
-        if ($request->query->has('subject_search')) {
-            $subjectSearch = $request->query->getString('subject_search');
+        if ($request->query->has('subject')) {
+            $subjectSearch = $request->query->getString('subject');
         }
 
         $dateFromSearch = null;
-        if ($request->query->has('date_from_search')) {
-            $dateFromSearch = $request->query->getString('date_from_search');
+        if ($request->query->has('date_from')) {
+            $dateFromSearch = $request->query->getString('date_from');
         }
 
         $dateToSearch = null;
-        if ($request->query->has('date_to_search')) {
-            $dateToSearch = $request->query->getString('date_to_search');
+        if ($request->query->has('date_to')) {
+            $dateToSearch = $request->query->getString('date_to');
         }
 
         $sendEntities = $this->sendService->getSends(

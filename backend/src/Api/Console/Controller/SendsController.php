@@ -5,6 +5,7 @@ namespace App\Api\Console\Controller;
 use Hyvor\Internal\CloudApi\Scope\RelayScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
 use App\Api\Console\Idempotency\IdempotencySupported;
+use App\Api\Console\Input\GetSendsInput;
 use App\Api\Console\Input\RetrySendInput;
 use App\Api\Console\Input\SendEmail\SendEmailInput;
 use App\Api\Console\Input\SendEmail\UnableToDecodeAttachmentBase64Exception;
@@ -31,7 +32,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\Clock\ClockAwareTrait;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -175,54 +176,19 @@ class SendsController extends AbstractController
             items: new OA\Items(ref: new Model(type: SendObject::class))
         )
     )]
-    public function list(Request $request, Project $project): JsonResponse
+    public function list(Project $project, #[MapQueryString] GetSendsInput $input): JsonResponse
     {
-        $limit = $request->query->getInt("limit", 50);
-        $beforeId = $request->query->has("before_id")
-            ? $request->query->getInt("before_id")
-            : null;
-
-        $status = null;
-        if ($request->query->has("status")) {
-            $status = SendRecipientStatus::tryFrom($request->query->getString("status"));
-        }
-
-        $fromSearch = null;
-        if ($request->query->has("from_search")) {
-            $fromSearch = $request->query->getString("from_search");
-        }
-
-        $toSearch = null;
-        if ($request->query->has("to_search")) {
-            $toSearch = $request->query->getString("to_search");
-        }
-
-        $subjectSearch = null;
-        if ($request->query->has("subject_search")) {
-            $subjectSearch = $request->query->getString("subject_search");
-        }
-
-        $dateFromSearch = null;
-        if ($request->query->has("date_from_search")) {
-            $dateFromSearch = $request->query->getString("date_from_search");
-        }
-
-        $dateToSearch = null;
-        if ($request->query->has("date_to_search")) {
-            $dateToSearch = $request->query->getString("date_to_search");
-        }
-
         $sends = $this->sendService
             ->getSends(
                 $project,
-                $status,
-                $fromSearch,
-                $toSearch,
-                $subjectSearch,
-                $dateFromSearch,
-                $dateToSearch,
-                $limit,
-                $beforeId
+                $input->status,
+                $input->from,
+                $input->to,
+                $input->subject,
+                $input->date_from,
+                $input->date_to,
+                $input->limit,
+                $input->before_id
             )
             ->map(fn($send) => new SendObject($send));
 

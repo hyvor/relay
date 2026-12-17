@@ -5,6 +5,7 @@ namespace App\Api\Console\Controller;
 use Hyvor\Internal\CloudApi\Scope\RelayScope;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ScopeRequired;
 use App\Api\Console\Input\CreateWebhookInput;
+use App\Api\Console\Input\GetWebhookDeliveriesInput;
 use App\Api\Console\Input\UpdateWebhookInput;
 use App\Api\Console\Object\WebhookDeliveryObject;
 use App\Api\Console\Object\WebhookObject;
@@ -18,7 +19,7 @@ use Nelmio\ApiDocBundle\Attribute\Model;
 use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -134,14 +135,9 @@ class WebhooksController extends AbstractController
             items: new OA\Items(ref: new Model(type: WebhookDeliveryObject::class))
         )
     )]
-    public function listDeliveries(Request $request, Project $project): JsonResponse
+    public function listDeliveries(Project $project, #[MapQueryString] GetWebhookDeliveriesInput $input): JsonResponse
     {
-        $webhookId = null;
-        if ($request->query->has('webhook_id')) {
-            $webhookId = $request->query->getInt('webhook_id');
-        }
-
-        $deliveries = $this->webhookDeliveryService->getWebhookDeliveriesForProject($project, $webhookId);
+        $deliveries = $this->webhookDeliveryService->getWebhookDeliveriesForProject($project, $input->webhook_id);
         $webhookDeliveryObjects = $deliveries->map(fn($delivery) => new WebhookDeliveryObject($delivery));
         return $this->json($webhookDeliveryObjects);
     }

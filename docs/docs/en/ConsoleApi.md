@@ -281,11 +281,11 @@ type Response = {
         limit?: number, // Optional. Default is 50
         before_id?: number, // Optional. For pagination: pass the id of the last send in the current list
         status?: 'queued' | 'accepted' | 'deferred' | 'bounced' | 'complained' | 'suppressed' | 'failed', // Optional. Filter by recipient status
-        from_search?: string, // Optional. Search from address
-        to_search?: string, // Optional. Search to address
-        subject_search?: string, // Optional. Search subject
-        date_from_search?: string, // Optional. Created on or after this date (e.g. 2026-01-31)
-        date_to_search?: string // Optional. Created on or before this date (e.g. 2026-01-31)
+        from?: string, // Optional. Search from address
+        to?: string, // Optional. Search to address
+        subject?: string, // Optional. Search subject
+        date_from?: string, // Optional. Created on or after this date (e.g. 2026-01-31)
+        date_to?: string // Optional. Created on or before this date (e.g. 2026-01-31)
     }
     type Response = Send[]
 ```
@@ -780,7 +780,7 @@ interface SendFeedback {
 interface SendContent {
 	body_html: string | null;
 	body_text: string | null;
-	headers: Record<string, string>;
+	headers: Record<string, string[]>;
 	raw: string;
 }
 ```

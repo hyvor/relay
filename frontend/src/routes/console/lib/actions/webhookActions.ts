@@ -38,6 +38,6 @@ export function deleteWebhook(id: number) {
 export function getWebhookDeliveries(webhookId?: number) {
 	return consoleApi.get<WebhookDelivery[]>({
 		endpoint: 'webhooks/deliveries',
-		data: webhookId ? { webhookId } : {}
+		data: webhookId ? { webhook_id: webhookId } : {}
 	});
 }

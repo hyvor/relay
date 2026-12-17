@@ -189,7 +189,7 @@ class GetSendsTest extends WebTestCase
             'fromAddress' => 'supun@hyvor.com',
         ]);
 
-        $response = $this->sudoApi('GET', '/sends?from_search=thibault');
+        $response = $this->sudoApi('GET', '/sends?from=thibault');
         $this->assertSame(200, $response->getStatusCode());
         /** @var array<string, mixed> $json */
         $json = $this->getJson();
@@ -217,7 +217,7 @@ class GetSendsTest extends WebTestCase
             'subject' => 'Goodbye World',
         ]);
 
-        $response = $this->sudoApi('GET', '/sends?subject_search=Hello');
+        $response = $this->sudoApi('GET', '/sends?subject=Hello');
         $this->assertSame(200, $response->getStatusCode());
         /** @var array<string, mixed> $json */
         $json = $this->getJson();
@@ -252,7 +252,7 @@ class GetSendsTest extends WebTestCase
             'address' => 'someone@hyvor.com',
         ]);
 
-        $response = $this->sudoApi('GET', '/sends?to_search=thibault');
+        $response = $this->sudoApi('GET', '/sends?to=thibault');
         $this->assertSame(200, $response->getStatusCode());
         /** @var array<string, mixed> $json */
         $json = $this->getJson();
@@ -283,7 +283,7 @@ class GetSendsTest extends WebTestCase
 
         $response = $this->sudoApi(
             'GET',
-            '/sends?date_from_search=2025-01-01&date_to_search=2025-01-01'
+            '/sends?date_from=2025-01-01&date_to=2025-01-01'
         );
         $this->assertSame(200, $response->getStatusCode());
         /** @var array<string, mixed> $json */
