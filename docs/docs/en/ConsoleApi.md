@@ -780,7 +780,7 @@ interface SendFeedback {
 interface SendContent {
 	body_html: string | null;
 	body_text: string | null;
-	headers: Record<string, string>;
+	headers: Record<string, string[]>;
 	raw: string;
 }
 ```

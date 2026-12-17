@@ -5,7 +5,7 @@ namespace App\Service\Send\Dto;
 class SendContent
 {
     /**
-     * @param array<string, string> $headers
+     * @param array<string, string[]> $headers
      */
     public function __construct(
         public readonly string $raw,

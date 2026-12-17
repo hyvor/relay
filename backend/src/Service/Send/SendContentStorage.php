@@ -77,14 +77,14 @@ class SendContentStorage
             $bodyHtml = trim($parser->getMessageBody('html'));
             $bodyText = trim($parser->getMessageBody('text'));
 
-            /** @var array<string, string> $headers */
+            /** @var array<string, string|string[]> $headers */
             $headers = $parser->getHeaders();
 
             return new SendContent(
                 raw: $raw,
                 bodyHtml: $bodyHtml !== '' ? $bodyHtml : null,
                 bodyText: $bodyText !== '' ? $bodyText : null,
-                headers: $headers,
+                headers: array_map(fn($value) => (array) $value, $headers),
             );
         } catch (\Throwable $e) {
             throw new SendContentStorageException($e->getMessage(), previous: $e);

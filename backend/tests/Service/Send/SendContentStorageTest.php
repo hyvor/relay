@@ -32,6 +32,8 @@ class SendContentStorageTest extends TestCase
             'To: recipient@example.com',
             'Subject: Test Email',
             'X-Custom: value',
+            'X-Repeated: one',
+            'X-Repeated: two',
             'Content-Type: text/html; charset=utf-8',
             '',
             '<p>Hello</p>',
@@ -50,7 +52,8 @@ class SendContentStorageTest extends TestCase
         $this->assertSame('<p>Hello</p>', $content->bodyHtml);
         $this->assertNull($content->bodyText);
         $this->assertSame($raw, $content->raw);
-        $this->assertArrayHasKey('x-custom', $content->headers);
+        $this->assertSame(['value'], $content->headers['x-custom']);
+        $this->assertSame(['one', 'two'], $content->headers['x-repeated']);
     }
 
     public function test_get_raw_returns_null_when_missing(): void
