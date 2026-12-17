@@ -9,7 +9,8 @@
     "sendEmailsSmtp": "Send Emails via SMTP",
     "simulator": "Testing with the Simulator",
     "consoleApi": "Console API",
-    "webhooks": "Webhooks"
+    "webhooks": "Webhooks",
+    "mcp": "Manage via MCP"
   },
   "descriptions": {
     "introduction": "Get started with Hyvor Relay, an open-source email API for developers. Create a project, add a sending domain, and send your first email.",
@@ -18,6 +19,7 @@
     "sendEmailsSmtp": "Send emails through Hyvor Relay over SMTP. Compare SMTP with the API, set up SMTP credentials, and see how MIME messages map to API fields.",
     "simulator": "Test bounces, complaints, deferrals, and custom SMTP responses with our SMTP simulator, without sending emails to real people.",
     "consoleApi": "Hyvor Relay Console API reference: authentication, scopes, rate limits, errors, and endpoints for sends, domains, webhooks, API keys, and more.",
-    "webhooks": "Receive Hyvor Relay webhooks when emails are accepted, deferred, bounced, or complained about, and when domains or suppressions change."
+    "webhooks": "Receive Hyvor Relay webhooks when emails are accepted, deferred, bounced, or complained about, and when domains or suppressions change.",
+    "mcp": "Connect AI agents like Claude to Hyvor Relay with the MCP server. Check domains, debug bounces, manage suppressions, and send emails."
   }
 }

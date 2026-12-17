@@ -36,6 +36,12 @@ can select the scopes that the key will have access to. The available scopes are
 
 <ul>
 <li>
+<strong>project.read</strong>
+</li>
+<li>
+<strong>project.write</strong>
+</li>
+<li>
 <strong>sends.read</strong>
 </li>
 <li>
