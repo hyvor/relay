@@ -20,6 +20,7 @@ use OpenApi\Attributes as OA;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\MapQueryString;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Exception\BadRequestHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -144,7 +145,7 @@ class DomainsController extends AbstractController
     )]
     public function get(
         Project $project,
-        #[MapRequestPayload] DomainIdOrDomainInput $input
+        #[MapQueryString] DomainIdOrDomainInput $input
     ): JsonResponse {
         $domain = $input->validateAndGetDomain($project, $this->domainService);
         return new JsonResponse(new DomainObject($domain));

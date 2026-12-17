@@ -21,10 +21,7 @@ class GetDomainTest extends WebTestCase
         $response = $this->consoleApi(
             $project,
             'GET',
-            '/domains/by',
-            [
-                'id' => 9999,
-            ],
+            '/domains/by?id=9999',
             scopes: [RelayScope::DOMAINS_READ]
         );
 
@@ -43,10 +40,7 @@ class GetDomainTest extends WebTestCase
         $response = $this->consoleApi(
             $project,
             'GET',
-            '/domains/by',
-            [
-                'id' => $domain->getId(),
-            ],
+            '/domains/by?id=' . $domain->getId(),
             scopes: [RelayScope::DOMAINS_READ]
         );
 
@@ -67,10 +61,7 @@ class GetDomainTest extends WebTestCase
         $this->consoleApi(
             $project,
             'GET',
-            '/domains/by',
-            data: [
-                'domain' => 'example.com',
-            ],
+            '/domains/by?domain=example.com',
             scopes: [RelayScope::DOMAINS_READ]
         );
 
@@ -89,10 +80,7 @@ class GetDomainTest extends WebTestCase
         $this->consoleApi(
             $project,
             'GET',
-            '/domains/by',
-            data: [
-                'domain' => 'example.com',
-            ],
+            '/domains/by?domain=example.com',
         );
 
         $this->assertResponseIsSuccessful();
