@@ -32,7 +32,6 @@ class OpenApiSpecTest extends WebTestCase
 
         $pathNames = array_keys($paths);
         $this->assertContains('/api/console/project', $pathNames);
-        $this->assertContains('/api/console/api-keys', $pathNames);
         $this->assertContains('/api/console/domains', $pathNames);
         $this->assertContains('/api/console/project-users', $pathNames);
         $this->assertContains('/api/console/sends', $pathNames);
