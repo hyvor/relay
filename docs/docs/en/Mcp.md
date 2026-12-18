@@ -81,6 +81,7 @@ Here are some things you can ask your agent:
 - "Are my webhooks failing? Show me the recent deliveries that returned an error."
 - "Send a test email to the simulator that bounces."
 - "Send an email from `orders@example.com` to `jane@example.com` to let them know that order #1234 has shipped."
+- "Send the CSV of last month's bounces to `ops@example.com` as an attachment."
 
 <h2 id="tools">Tools</h2>
 
@@ -139,7 +140,7 @@ These are the tools the MCP server provides, and the scope each one requires.
 </TableRow>
 <TableRow>
 <div><code>relay_send_email</code></div>
-<div>Send an email</div>
+<div>Send an email, with attachments</div>
 <div><code>sends.send</code></div>
 </TableRow>
 <TableRow>
@@ -166,13 +167,24 @@ These are the tools the MCP server provides, and the scope each one requires.
 
 <h2 id="sending-emails">Sending Emails</h2>
 
-Before sending an email, the agent shows you what it will send (from, to, subject, and
-body) and asks you to confirm. Sent emails cannot be recalled, so check the details before
-you confirm.
+Before sending an email, the agent shows you what it will send (from, to, subject, body,
+and attachments) and asks you to confirm. Sent emails cannot be recalled, so check the
+details before you confirm.
 
 To test without sending emails to real people, ask the agent to send to the
 [simulator](/docs/simulator). For example, "send a test email that bounces". On a
 self-hosted instance, set `HYVOR_RELAY_SIMULATOR_DOMAIN` to the domain of your simulator.
+
+<h3 id="attachments">Attachments</h3>
+
+The agent can attach files to an email, up to 10 files of 7.5 MB each. It can attach
+files it creates, like a CSV report or a calendar invite. When the MCP server runs on your
+computer, it can attach files from your computer too. For example, "attach
+`~/Downloads/invoice.pdf` to the email".
+
+When connected to Hyvor Relay Cloud, the agent has to send the whole file within the request,
+so only small images and PDFs can be attached. To show an image in the email, link to a hosted
+image in the HTML body instead.
 
 <h2 id="faqs">FAQs</h2>
 
