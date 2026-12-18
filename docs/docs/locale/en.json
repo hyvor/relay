@@ -10,7 +10,7 @@
     "simulator": "Testing with the Simulator",
     "consoleApi": "Console API",
     "webhooks": "Webhooks",
-    "mcp": "Manage via MCP"
+    "mcp": "MCP Server"
   },
   "descriptions": {
     "introduction": "Get started with Hyvor Relay, an open-source email API for developers. Create a project, add a sending domain, and send your first email.",
