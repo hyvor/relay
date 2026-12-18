@@ -39,5 +39,14 @@ class OpenApiSpecTest extends WebTestCase
         $this->assertContains('/api/console/webhooks', $pathNames);
         $this->assertContains('/api/console/analytics/stats', $pathNames);
         $this->assertContains('/api/console/analytics/sends/chart', $pathNames);
+
+        $sends = $paths['/api/console/sends'];
+        $this->assertIsArray($sends);
+        $this->assertIsArray($sends['post']);
+        $this->assertIsArray($sends['post']['tags']);
+        $this->assertIsArray($sends['get']);
+        $this->assertIsArray($sends['get']['tags']);
+        $this->assertContains('idempotency-supported', $sends['post']['tags']);
+        $this->assertNotContains('idempotency-supported', $sends['get']['tags']);
     }
 }

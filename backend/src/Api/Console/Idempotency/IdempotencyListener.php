@@ -4,6 +4,7 @@ namespace App\Api\Console\Idempotency;
 
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ConsoleApiAuthorizationListenerAbstract;
 use Hyvor\Internal\CloudApi\ConsoleApiAuth\ConsoleAuthResults;
+use Hyvor\Internal\CloudApi\Idempotency\IdempotencySupported;
 use App\Entity\Project;
 use App\Service\Idempotency\IdempotencyService;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
