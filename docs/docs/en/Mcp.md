@@ -2,7 +2,7 @@
 	import { Table, TableRow } from '@hyvor/design/components';
 </script>
 
-# Manage via MCP
+# MCP Server
 
 The Hyvor Relay MCP server lets AI agents like Claude, ChatGPT, and Cursor work
 with your projects using the [Model Context Protocol](https://modelcontextprotocol.io). You can
@@ -18,6 +18,9 @@ at [hyvor/mcp](https://github.com/hyvor/mcp).
 </li>
 <li>
 <a href="#self-hosted">Connecting to a Self-hosted Instance</a>
+</li>
+<li>
+<a href="#examples">Examples</a>
 </li>
 <li>
 <a href="#tools">Tools</a>
@@ -66,6 +69,18 @@ key does not have will return an error. You can also run the MCP server over HTT
 with your team. See the [README](https://github.com/hyvor/mcp#readme) for all the options.
 
 You can use an API key with Hyvor Relay Cloud too. Just leave out `HYVOR_RELAY_URL`.
+
+<h2 id="examples">Examples</h2>
+
+Here are some things you can ask your agent:
+
+- "Is my domain `example.com` verified? If not, which DNS record do I need to add?"
+- "Why did the email to `jane@example.com` bounce yesterday?"
+- "Show me the emails that failed to deliver in the last 24 hours."
+- "Is `john@example.com` on the suppression list? If so, why? Remove it."
+- "Are my webhooks failing? Show me the recent deliveries that returned an error."
+- "Send a test email to the simulator that bounces."
+- "Send an email from `orders@example.com` to `jane@example.com` to let them know that order #1234 has shipped."
 
 <h2 id="tools">Tools</h2>
 
@@ -164,7 +179,7 @@ self-hosted instance, set `HYVOR_RELAY_SIMULATOR_DOMAIN` to the domain of your s
 **Which AI agents are supported?** <br />
 Any agent that supports MCP, such as Claude, ChatGPT, Cursor, and VS Code. To connect to
 Hyvor Relay Cloud with your HYVOR account, the agent must support remote MCP servers with
-OAuth.
+OAuth and CIMD support.
 
 **Can I give the agent read-only access?** <br />
 Yes. Only select the read permissions when you connect, or create an API key with only the
