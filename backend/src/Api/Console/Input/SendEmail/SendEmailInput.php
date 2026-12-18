@@ -8,6 +8,8 @@ use App\Service\Send\Dto\SendingAttachment;
 use App\Service\Send\EmailAddressFormat;
 use App\Service\Send\SendLimits;
 use Nelmio\ApiDocBundle\Attribute\Ignore;
+use Nelmio\ApiDocBundle\Attribute\Model;
+use OpenApi\Attributes as OA;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Validator\Constraints as Assert;
 
@@ -21,6 +23,10 @@ class SendEmailInput
      */
     #[Assert\NotBlank]
     #[EmailAddress]
+    #[OA\Property(oneOf: [
+        new OA\Schema(type: 'string'),
+        new OA\Schema(ref: new Model(type: AddressInput::class)),
+    ])]
     public string|array $from;
 
     /**
@@ -28,18 +34,42 @@ class SendEmailInput
      */
     #[Assert\NotBlank]
     #[EmailAddress(multiple: true)]
+    #[OA\Property(oneOf: [
+        new OA\Schema(type: 'string'),
+        new OA\Schema(ref: new Model(type: AddressInput::class)),
+        new OA\Schema(type: 'array', items: new OA\Items(oneOf: [
+            new OA\Schema(type: 'string'),
+            new OA\Schema(ref: new Model(type: AddressInput::class)),
+        ])),
+    ])]
     public string|array $to;
 
     /**
      * @var StringOrArrayAddress|StringOrArrayAddress[]
      */
     #[EmailAddress(multiple: true)]
+    #[OA\Property(oneOf: [
+        new OA\Schema(type: 'string'),
+        new OA\Schema(ref: new Model(type: AddressInput::class)),
+        new OA\Schema(type: 'array', items: new OA\Items(oneOf: [
+            new OA\Schema(type: 'string'),
+            new OA\Schema(ref: new Model(type: AddressInput::class)),
+        ])),
+    ])]
     public string|array $cc = [];
 
     /**
      * @var StringOrArrayAddress|StringOrArrayAddress[]
      */
     #[EmailAddress(multiple: true)]
+    #[OA\Property(oneOf: [
+        new OA\Schema(type: 'string'),
+        new OA\Schema(ref: new Model(type: AddressInput::class)),
+        new OA\Schema(type: 'array', items: new OA\Items(oneOf: [
+            new OA\Schema(type: 'string'),
+            new OA\Schema(ref: new Model(type: AddressInput::class)),
+        ])),
+    ])]
     public string|array $bcc = [];
 
 
