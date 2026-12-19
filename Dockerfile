@@ -2,7 +2,7 @@
 FROM node:26.13.1 AS node
 FROM composer:2.11.3 AS composer
 FROM dunglas/frankenphp:1.14.2-php8.4.29 AS frankenphp
-FROM golang:1.27.4 AS golang
+FROM golang:1.27.5 AS golang
 
 ###################################################
 ################  FRONTEND STAGES  ################
