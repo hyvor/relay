@@ -2,10 +2,15 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 )
+
+// ErrSendContentNotFound means the content definitely does not exist (permanent).
+// Any other error from GetRaw is treated as temporary (ex: storage is down).
+var ErrSendContentNotFound = errors.New("send content not found")
 
 type SendContentStore interface {
 	GetRaw(ctx context.Context, uuid string) (string, error)
@@ -33,6 +38,10 @@ func (s *localApiSendContentStore) GetRaw(ctx context.Context, uuid string) (str
 		return "", fmt.Errorf("failed to fetch send content for %s: %w", uuid, err)
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode == http.StatusNotFound {
+		return "", fmt.Errorf("%w: %s", ErrSendContentNotFound, uuid)
+	}
 
 	if resp.StatusCode != http.StatusOK {
 		bodyFirst200Bytes, _ := io.ReadAll(io.LimitReader(resp.Body, 200))

@@ -5,6 +5,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"io"
 	"log/slog"
 	"sync"
@@ -445,6 +446,155 @@ func TestEmailWorker_ProcessSend_Requeuing(t *testing.T) {
 	assert.True(t, updatedSend.Queued)
 	assert.True(t, updatedSend.SendAfter.After(time.Now()))
 
+}
+
+func TestEmailWorker_ProcessSend_ContentFetchFailureRequeues(t *testing.T) {
+
+	truncateTestDb()
+
+	factory, err := NewTestFactory()
+	assert.NoError(t, err)
+
+	send, err := factory.Send(&FactorySend{
+		Queued:    true,
+		SendAfter: time.Now().Add(-10 * time.Hour),
+	})
+	assert.NoError(t, err)
+
+	_, err = factory.SendRecipient(send, &FactorySendRecipient{
+		Address: "supun@hyvor.com",
+		Type:    "to",
+		Status:  "queued",
+	})
+	assert.NoError(t, err)
+
+	attemptCalled := false
+	fetchErr := errors.New("content not found")
+
+	worker := &EmailWorker{
+		ctx:    context.Background(),
+		logger: slogDiscard(),
+		ip: GoStateIp{
+			Id:      send.IpAddressId,
+			QueueId: send.QueueId,
+		},
+		FetchContentFunc: func(uuid string) (string, error) {
+			return "", fetchErr
+		},
+		AttemptSendToDomainFunc: func(
+			domainWg *sync.WaitGroup,
+			domainQueryMutex *sync.Mutex,
+			attemptCh chan<- AttemptData,
+			send *SendRow,
+			domain string,
+			recipients []*RecipientRow,
+			sendTx *SendTransaction,
+		) {
+			defer domainWg.Done()
+			attemptCalled = true
+		},
+	}
+
+	conn, err := createNewTestDbConn()
+	assert.NoError(t, err)
+
+	before := time.Now()
+	err = worker.processSend(conn)
+	assert.ErrorIs(t, err, fetchErr)
+	assert.False(t, attemptCalled)
+
+	// requeued (committed), not rolled back: still queued but delayed ~20 seconds
+	updatedSend, err := factory.GetSendById(send.Id)
+	assert.NoError(t, err)
+	assert.True(t, updatedSend.Queued)
+	assert.True(t, updatedSend.SendAfter.After(before.Add(15*time.Second)))
+	assert.True(t, updatedSend.SendAfter.Before(time.Now().Add(25*time.Second)))
+
+	// the next worker must not pick it up again right away
+	err = worker.processSend(conn)
+	assert.ErrorIs(t, err, sql.ErrNoRows)
+}
+
+func TestEmailWorker_ProcessSend_ContentNotFoundFailsImmediately(t *testing.T) {
+
+	truncateTestDb()
+
+	factory, err := NewTestFactory()
+	assert.NoError(t, err)
+
+	send, err := factory.Send(&FactorySend{
+		Queued:    true,
+		SendAfter: time.Now().Add(-10 * time.Hour),
+	})
+	assert.NoError(t, err)
+
+	rcpt1Id, err := factory.SendRecipient(send, &FactorySendRecipient{
+		Address: "supun@hyvor.com",
+		Type:    "to",
+		Status:  "queued",
+	})
+	assert.NoError(t, err)
+	rcpt2Id, err := factory.SendRecipient(send, &FactorySendRecipient{
+		Address: "nadil@gmail.com",
+		Type:    "to",
+		Status:  "queued",
+	})
+	assert.NoError(t, err)
+
+	attemptCalled := false
+
+	worker := &EmailWorker{
+		ctx:    context.Background(),
+		logger: slogDiscard(),
+		ip: GoStateIp{
+			Id:      send.IpAddressId,
+			QueueId: send.QueueId,
+		},
+		FetchContentFunc: func(uuid string) (string, error) {
+			return "", fmt.Errorf("%w: %s", ErrSendContentNotFound, uuid)
+		},
+		AttemptSendToDomainFunc: func(
+			domainWg *sync.WaitGroup,
+			domainQueryMutex *sync.Mutex,
+			attemptCh chan<- AttemptData,
+			send *SendRow,
+			domain string,
+			recipients []*RecipientRow,
+			sendTx *SendTransaction,
+		) {
+			defer domainWg.Done()
+			attemptCalled = true
+		},
+	}
+
+	conn, err := createNewTestDbConn()
+	assert.NoError(t, err)
+
+	err = worker.processSend(conn)
+	assert.NoError(t, err)
+	assert.False(t, attemptCalled)
+
+	// not requeued
+	updatedSend, err := factory.GetSendById(send.Id)
+	assert.NoError(t, err)
+	assert.False(t, updatedSend.Queued)
+
+	// recipients failed
+	for _, id := range []int{rcpt1Id, rcpt2Id} {
+		rcpt, err := factory.GetSendRecipientById(id)
+		assert.NoError(t, err)
+		assert.Equal(t, "failed", rcpt.Status)
+	}
+
+	// one failed attempt per domain
+	var attemptCount int
+	err = conn.QueryRow(`SELECT COUNT(*) FROM send_attempts WHERE send_id = $1 AND status = 'failed'`, send.Id).Scan(&attemptCount)
+	assert.NoError(t, err)
+	assert.Equal(t, 2, attemptCount)
+
+	// nothing left to pick up
+	err = worker.processSend(conn)
+	assert.ErrorIs(t, err, sql.ErrNoRows)
 }
 
 // attemptSendToDomain

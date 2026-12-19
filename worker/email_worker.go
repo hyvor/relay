@@ -215,6 +215,9 @@ func (worker *EmailWorker) Start() {
 
 }
 
+// how long to wait before retrying a send when its content could not be fetched
+const CONTENT_FETCH_RETRY_INTERVAL = "20 seconds"
+
 type AttemptData struct {
 	result        *SendResult
 	SendAttemptId int
@@ -273,13 +276,41 @@ func (worker *EmailWorker) processSend(conn *sql.DB) error {
 
 	rawEmail, err := worker.FetchContentFunc(send.Uuid)
 	if err != nil {
+		if errors.Is(err, ErrSendContentNotFound) {
+			return worker.failSendWithoutContent(sendTx, send, recipientsByDomain, err)
+		}
+
 		worker.logger.Error(
-			"Email worker failed to fetch send content from storage",
+			"Email worker failed to fetch send content from storage. Requeuing",
 			"error", err,
 			"send_uuid", send.Uuid,
 		)
+
+		// Rolling back would make the send immediately available again, and the next
+		// worker would fetch the same send and fail the same way (infinite loop).
+		// The storage is probably temporarily down. Requeue it for later
+		// (send_after is pushed forward by 20 seconds) and commit.
+		if requeueErr := sendTx.RequeueSendAfter(send.Id, CONTENT_FETCH_RETRY_INTERVAL); requeueErr != nil {
+			worker.logger.Error(
+				"Email worker failed to requeue send after content fetch failure",
+				"error", requeueErr,
+				"send_id", send.Id,
+			)
+			sendTx.Rollback()
+			return requeueErr
+		}
+
+		if commitErr := sendTx.Commit(); commitErr != nil {
+			worker.logger.Error(
+				"Email worker failed to commit requeue after content fetch failure",
+				"error", commitErr,
+				"send_id", send.Id,
+			)
+			sendTx.Rollback()
+			return commitErr
+		}
+
 		time.Sleep(1 * time.Second)
-		sendTx.Rollback()
 		return err
 	}
 
@@ -369,6 +400,64 @@ func (worker *EmailWorker) processSend(conn *sql.DB) error {
 
 	return nil
 
+}
+
+// The send content does not exist, so the send can never be delivered.
+// Fail all recipients immediately (one failed attempt per domain, so webhooks/events
+// are handled the same way as other failures) and do not requeue.
+func (worker *EmailWorker) failSendWithoutContent(
+	sendTx *SendTransaction,
+	send *SendRow,
+	recipientsByDomain map[string][]*RecipientRow,
+	fetchErr error,
+) error {
+	worker.logger.Error(
+		"Email worker could not find send content. Failing the send",
+		"error", fetchErr,
+		"send_uuid", send.Uuid,
+	)
+
+	var sendAttemptIds []int
+
+	for domain, rcpts := range recipientsByDomain {
+		tryCount := 0
+		for _, rcpt := range rcpts {
+			tryCount = max(tryCount, rcpt.TryCount)
+		}
+
+		result := &SendResult{
+			SentFromIpId: worker.ip.Id,
+			SentFromIp:   worker.ip.Ip,
+			Domain:       domain,
+			QueueName:    send.QueueName,
+			NewTryCount:  tryCount + 1,
+		}
+		result.SetAllRcptResultsFailed(rcpts, "send content not found")
+
+		attemptId, err := sendTx.RecordAttempt(send, rcpts, result)
+		if err != nil {
+			worker.logger.Error("Email worker failed to record failed attempt: "+err.Error(), "send_id", send.Id)
+			sendTx.Rollback()
+			return err
+		}
+		sendAttemptIds = append(sendAttemptIds, attemptId)
+	}
+
+	if err := sendTx.MarkSendAsDone(send.Id); err != nil {
+		worker.logger.Error("Email worker failed to finalize send: "+err.Error(), "send_id", send.Id)
+		sendTx.Rollback()
+		return err
+	}
+
+	if err := sendTx.Commit(); err != nil {
+		worker.logger.Error("Email worker failed to commit failed send: "+err.Error(), "send_id", send.Id)
+		sendTx.Rollback()
+		return err
+	}
+
+	go notifySendAttemptsToSymfony(worker.ctx, sendAttemptIds, worker.logger)
+
+	return nil
 }
 
 func (worker *EmailWorker) attemptSendToDomain(
