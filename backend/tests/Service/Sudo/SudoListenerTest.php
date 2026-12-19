@@ -9,7 +9,7 @@ use Hyvor\Internal\Auth\AuthUser;
 use Hyvor\Internal\Auth\Event\UserSignedUpEvent;
 use Hyvor\Internal\Bundle\Entity\SudoUser;
 use PHPUnit\Framework\Attributes\CoversClass;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 #[CoversClass(SudoListener::class)]
 class SudoListenerTest extends KernelTestCase

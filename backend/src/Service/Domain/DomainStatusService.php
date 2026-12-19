@@ -8,7 +8,7 @@ use App\Service\Domain\Event\DomainStatusChangedEvent;
 use App\Service\Domain\Exception\DkimVerificationFailedException;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockAwareTrait;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class DomainStatusService
 {

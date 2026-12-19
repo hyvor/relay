@@ -4,14 +4,14 @@ namespace App\Tests\Api;
 
 use App\Tests\Case\KernelTestCase;
 use PHPUnit\Framework\Attributes\CoversNothing;
-use Symfony\Bundle\FrameworkBundle\Routing\Router;
+use Symfony\Component\Routing\RouterInterface;
 
 #[CoversNothing]
 class CommsRouteTest extends KernelTestCase
 {
     public function test_comms_event_route_exists(): void
     {
-        /** @var Router $router */
+        /** @var RouterInterface $router */
         $router = $this->getContainer()->get('router');
         $router->getContext()->setMethod('POST');
 

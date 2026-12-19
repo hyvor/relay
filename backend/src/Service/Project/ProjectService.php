@@ -17,7 +17,7 @@ use Hyvor\Internal\Component\Component;
 use Hyvor\Internal\Deployment;
 use Hyvor\Internal\InternalConfig;
 use Symfony\Component\Clock\ClockAwareTrait;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class ProjectService
 {

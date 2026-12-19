@@ -9,7 +9,7 @@ use App\Service\Dns\Dto\UpdateDnsRecordDto;
 use App\Service\Dns\Event\CustomDnsRecordsChangedEvent;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockAwareTrait;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class DnsRecordService
 {

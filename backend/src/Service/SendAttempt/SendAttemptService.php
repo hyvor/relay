@@ -11,7 +11,7 @@ use App\Service\SendRecipient\SendRecipientService;
 use App\Service\Stats\StatsService;
 use App\Service\Suppression\SuppressionService;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class SendAttemptService
 {
