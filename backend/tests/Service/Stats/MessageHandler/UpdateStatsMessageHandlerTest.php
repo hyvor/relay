@@ -43,7 +43,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $handler(new UpdateStatsMessage());
     }
 
-    private function attempt(
+    private function createAttempt(
         Send $send,
         SendRecipient $recipient,
         IpAddress $ipAddress,
@@ -109,11 +109,11 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         // deferred first, then accepted on a later day: counted once, as accepted
         $retried = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::ACCEPTED]);
         // attempts don't matter
-        $this->attempt($send, $retried, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::DEFERRED);
-        $this->attempt($send, $retried, $ipAddress, 'example.com', $date->modify('+1 day'), SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $retried, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::DEFERRED);
+        $this->createAttempt($send, $retried, $ipAddress, 'example.com', $date->modify('+1 day'), SendAttemptRecipientStatus::ACCEPTED);
 
         $complained = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::COMPLAINED]);
-        $this->attempt($send, $complained, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $complained, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
 
         foreach ([BounceReason::RECIPIENT, BounceReason::INFRASTRUCTURE, BounceReason::UNKNOWN] as $reason) {
             $bounced = SendRecipientFactory::createOne([
@@ -121,7 +121,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
                 'status' => SendRecipientStatus::BOUNCED,
                 'bounce_reason' => $reason,
             ]);
-            $this->attempt($send, $bounced, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::BOUNCED, $reason);
+            $this->createAttempt($send, $bounced, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::BOUNCED, $reason);
         }
 
         foreach (
@@ -169,12 +169,12 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $send = SendFactory::createOne(['project' => $project, 'ip_address' => $ipAddress, 'created_at' => $date]);
 
         $retried = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::ACCEPTED]);
-        $this->attempt($send, $retried, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::DEFERRED);
-        $this->attempt($send, $retried, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $retried, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::DEFERRED);
+        $this->createAttempt($send, $retried, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
 
         // a complained recipient was accepted by the server (the complaint does not change the attempt)
         $complained = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::COMPLAINED]);
-        $this->attempt($send, $complained, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $complained, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
 
         $outcomes = [
             [SendRecipientStatus::BOUNCED, SendAttemptRecipientStatus::BOUNCED, BounceReason::RECIPIENT],
@@ -184,7 +184,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         ];
         foreach ($outcomes as [$status, $attemptStatus, $reason]) {
             $recipient = SendRecipientFactory::createOne(['send' => $send, 'status' => $status]);
-            $this->attempt($send, $recipient, $ipAddress, 'example.com', $date, $attemptStatus, $reason);
+            $this->createAttempt($send, $recipient, $ipAddress, 'example.com', $date, $attemptStatus, $reason);
         }
 
         SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::SUPPRESSED]);
@@ -217,8 +217,8 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $send = SendFactory::createOne(['project' => $project, 'ip_address' => $ipAddress, 'created_at' => $day1]);
         $recipient = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::ACCEPTED]);
 
-        $this->attempt($send, $recipient, $ipAddress, 'example.com', $day1, SendAttemptRecipientStatus::DEFERRED);
-        $this->attempt($send, $recipient, $ipAddress, 'example.com', $day2, SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $recipient, $ipAddress, 'example.com', $day1, SendAttemptRecipientStatus::DEFERRED);
+        $this->createAttempt($send, $recipient, $ipAddress, 'example.com', $day2, SendAttemptRecipientStatus::ACCEPTED);
 
         $this->markOutdated($day1);
         $this->markOutdated($day2);
@@ -253,9 +253,9 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $yahoo = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::BOUNCED]);
         $other = SendRecipientFactory::createOne(['send' => $otherSend, 'status' => SendRecipientStatus::ACCEPTED]);
 
-        $this->attempt($send, $gmail, $ipAddress, 'gmail.com', $date, SendAttemptRecipientStatus::ACCEPTED);
-        $this->attempt($send, $yahoo, $ipAddress, 'yahoo.com', $date, SendAttemptRecipientStatus::BOUNCED, BounceReason::RECIPIENT);
-        $this->attempt($otherSend, $other, $ipAddress, 'gmail.com', $date, SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $gmail, $ipAddress, 'gmail.com', $date, SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $yahoo, $ipAddress, 'yahoo.com', $date, SendAttemptRecipientStatus::BOUNCED, BounceReason::RECIPIENT);
+        $this->createAttempt($otherSend, $other, $ipAddress, 'gmail.com', $date, SendAttemptRecipientStatus::ACCEPTED);
 
         $this->runHandler();
 
@@ -279,8 +279,8 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $send = SendFactory::createOne(['project' => $project, 'ip_address' => $ipAddress, 'created_at' => $date]);
         $recipient = SendRecipientFactory::createOne(['send' => $send, 'status' => SendRecipientStatus::ACCEPTED]);
 
-        $this->attempt($send, $recipient, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::DEFERRED);
-        $this->attempt($send, $recipient, $ipAddress, 'example.com', $date->modify('+1 hour'), SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $recipient, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::DEFERRED);
+        $this->createAttempt($send, $recipient, $ipAddress, 'example.com', $date->modify('+1 hour'), SendAttemptRecipientStatus::ACCEPTED);
 
         $this->markOutdated($date);
         $this->runHandler();
@@ -340,7 +340,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
         $ipAddress = IpAddressFactory::createOne();
         $send = SendFactory::createOne(['project' => $project, 'created_at' => $date]);
         $recipient = SendRecipientFactory::createOne(['send' => $send]);
-        $this->attempt($send, $recipient, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
+        $this->createAttempt($send, $recipient, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
 
         /** @var LockFactory $lockFactory */
         $lockFactory = $this->container->get(LockFactory::class);
@@ -400,7 +400,7 @@ class UpdateStatsMessageHandlerTest extends KernelTestCase
             $date = new \DateTimeImmutable($time);
             $send = SendFactory::createOne(['project' => $project, 'created_at' => $date]);
             $recipient = SendRecipientFactory::createOne(['send' => $send]);
-            $this->attempt($send, $recipient, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
+            $this->createAttempt($send, $recipient, $ipAddress, 'example.com', $date, SendAttemptRecipientStatus::ACCEPTED);
         }
 
         Clock::set(new MockClock('2026-06-15 12:00:00'));

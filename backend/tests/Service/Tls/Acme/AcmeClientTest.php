@@ -143,7 +143,7 @@ class AcmeClientTest extends KernelTestCase
         $pkey = openssl_pkey_new();
         assert($pkey !== false);
 
-        $dnsResolver->method('resolve')
+        $dnsResolver->expects($this->atLeastOnce())->method('resolve')
             ->with('_acme-challenge.myinstance.com', DnsType::TXT)
             ->willReturnOnConsecutiveCalls(
             // wrong records in the first call

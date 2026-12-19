@@ -6,9 +6,15 @@ when@prod:
         register_error_listener: false
         register_error_handler: false
         options:
-            # Add request headers, cookies, IP address and the authenticated user
+            # Restricts collection to roughly what `send_default_pii: false` collected before Sentry SDK 5
             # see https://docs.sentry.io/platforms/php/data-management/data-collected/ for more info
-            # send_default_pii: true
+            data_collection:
+                user_info: false
+                cookies: { mode: 'off' }
+                http_bodies: ['incomingRequest']
+                gen_ai: { inputs: false, outputs: false }
+                database_query_data: false
+                queues: false
             ignore_exceptions:
                 - 'Symfony\Component\ErrorHandler\Error\FatalError'
                 - 'Symfony\Component\Debug\Exception\FatalErrorException'
@@ -16,15 +22,23 @@ when@prod:
 
     monolog:
         handlers:
-            sentry:
+            # LogToSentryIssueHandler skips records with an exception in context['exception'],
+            # so ExceptionToSentryIssueHandler is paired with it to capture those.
+            # both must run before the non-bubbling buffer handlers in monolog.yaml
+            sentry_logs:
                 type: service
-                id: Sentry\Monolog\Handler
-                # must run before the non-bubbling buffer handlers in monolog.yaml
+                id: Sentry\Monolog\LogToSentryIssueHandler
+                priority: 100
+            sentry_exceptions:
+                type: service
+                id: Sentry\Monolog\ExceptionToSentryIssueHandler
                 priority: 100
 
     services:
-        Sentry\Monolog\Handler:
+        Sentry\Monolog\LogToSentryIssueHandler:
             arguments:
-                $hub: '@Sentry\State\HubInterface'
                 $level: !php/const Monolog\Logger::ERROR
                 $fillExtraContext: true # Enables sending monolog context to Sentry
+        Sentry\Monolog\ExceptionToSentryIssueHandler:
+            arguments:
+                $level: !php/const Monolog\Logger::ERROR

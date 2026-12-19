@@ -8,7 +8,7 @@ use App\Service\Dns\Resolve\DnsResolvingFailedException;
 use App\Service\Dns\Resolve\DnsType;
 use App\Service\Instance\InstanceService;
 use App\Service\Management\Health\Event\DnsServerCorrectlyPointedEvent;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 /**
  * Checks if the DNS server is correctly pointed by verifying a static DNS records:
