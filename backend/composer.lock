@@ -12651,7 +12651,9 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {},
+    "stability-flags": {
+        "hyvor/internal": 10
+    },
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {
