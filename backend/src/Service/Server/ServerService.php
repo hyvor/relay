@@ -8,7 +8,7 @@ use App\Service\Server\Dto\UpdateServerDto;
 use App\Service\Server\Event\ServerUpdatedEvent;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\Clock\ClockAwareTrait;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class ServerService
 {

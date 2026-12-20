@@ -516,7 +516,7 @@ class SendEmailTest extends WebTestCase
         $first = $matches[0][0];
         $first = str_replace("\r\n", "", $first);
         $this->assertStringContainsString(
-            "h=From: To: Subject: X-Custom-Header: Reply-To: Message-ID: X-Mailer: MIME-Version: Date;",
+            "h=From: To: Subject: X-Custom-Header: Reply-To: Message-ID: X-Mailer: MIME-Version: Date: Content-Type: Content-Type: Content-Transfer-Encoding;",
             $first
         );
         $this->assertStringContainsString("i=@hyvor.com", $first);
@@ -525,7 +525,7 @@ class SendEmailTest extends WebTestCase
         $second = $matches[0][1];
         $second = str_replace("\r\n", "", $second);
         $this->assertStringContainsString(
-            "h=From: To: Subject: X-Custom-Header: Reply-To: Message-ID: X-Mailer: MIME-Version: Date;",
+            "h=From: To: Subject: X-Custom-Header: Reply-To: Message-ID: X-Mailer: MIME-Version: Date: Content-Type: Content-Type: Content-Transfer-Encoding;",
             $second
         );
         $this->assertStringContainsString("i=@mail.hyvor-relay.com", $second);

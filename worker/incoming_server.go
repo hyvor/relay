@@ -266,8 +266,6 @@ func (server *IncomingMailServer) StartSmtpServer(
 		cert, err := tls.X509KeyPair([]byte(mailTls.Certificate), []byte(mailTls.PrivateKey))
 
 		if err != nil {
-			server.logger.Info("cert", "certificate", mailTls.Certificate)
-			server.logger.Info("cert", "privateKey", mailTls.PrivateKey)
 			server.logger.Error("Failed to load TLS certificate for incoming mail server", "error", err)
 			return
 		}

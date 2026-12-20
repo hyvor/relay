@@ -19,7 +19,9 @@
 		return dayjs(checkedAt).fromNow();
 	}
 
-	function renderFailureData(data: HealthCheckData[Key]): string {
+	// Values here can come from DNS answers and other external sources, so they are
+	// returned as plain text lines and rendered escaped by Svelte. Do not use {@html}.
+	function renderFailureData(data: HealthCheckData[Key]): string[] {
 		if (checkKey === 'all_active_ips_have_correct_ptr') {
 			const ptrData = data as HealthCheckData['all_active_ips_have_correct_ptr'];
 
@@ -31,36 +33,37 @@
 				}
 			}
 
-			return `Invalid PTRs: ${ptrData.invalid_ptrs
-				.map(
-					(ptr) =>
-						`${ptr.ip}: forward ${getValidInvalidMsg(ptr.forward_valid, ptr.forward_error)}, reverse ${getValidInvalidMsg(ptr.reverse_valid, ptr.reverse_error)}`
-				)
-				.join(', ')}`;
+			return [
+				`Invalid PTRs: ${ptrData.invalid_ptrs
+					.map(
+						(ptr) =>
+							`${ptr.ip}: forward ${getValidInvalidMsg(ptr.forward_valid, ptr.forward_error)}, reverse ${getValidInvalidMsg(ptr.reverse_valid, ptr.reverse_error)}`
+					)
+					.join(', ')}`
+			];
 		}
 
 		if (checkKey === 'all_queues_have_at_least_one_ip') {
 			const queueData = data as HealthCheckData['all_queues_have_at_least_one_ip'];
-			return `Queues without IP: ${queueData.queues_without_ip.join(', ')}`;
+			return [`Queues without IP: ${queueData.queues_without_ip.join(', ')}`];
 		}
 
 		if (checkKey === 'instance_dkim_correct') {
 			const dkimData = data as HealthCheckData['instance_dkim_correct'];
-			return (
+			return [
 				`Instance DKIM is not correct. Error: ${dkimData.error}` +
-				(dkimData.expected ? `, Expected: ${dkimData.expected}` : '') +
-				(dkimData.actual ? `, Actual: ${dkimData.actual}` : '')
-			);
+					(dkimData.expected ? `, Expected: ${dkimData.expected}` : '') +
+					(dkimData.actual ? `, Actual: ${dkimData.actual}` : '')
+			];
 		}
 
 		if (checkKey === 'all_ips_are_in_spf_record') {
 			const spfData = data as HealthCheckData['all_ips_are_in_spf_record'];
-			return `Invalid IPs: ${spfData.invalid_ips.join(', ')}`;
+			return [`Invalid IPs: ${spfData.invalid_ips.join(', ')}`];
 		}
 
 		if (checkKey === 'none_of_the_ips_are_on_known_blacklists') {
-			const blacklistData =
-				data as HealthCheckData['none_of_the_ips_are_on_known_blacklists'];
+			const blacklistData = data as HealthCheckData['none_of_the_ips_are_on_known_blacklists'];
 			const lists = blacklistData.lists;
 			const blacklistedIps = [];
 
@@ -76,19 +79,21 @@
 				}
 			}
 
-			return `Blacklisted IPs: ${blacklistedIps.join(', ')}`;
+			return [`Blacklisted IPs: ${blacklistedIps.join(', ')}`];
 		}
 
 		if (checkKey === 'no_unread_infrastructure_bounces') {
 			const bounceData = data as HealthCheckData['no_unread_infrastructure_bounces'];
 			const count = bounceData.unread_count;
 
-			return `${count} unread infrastructure bounce${count > 1 ? 's' : ''} found. <a href="/sudo/debug/infrastructure-bounces">View infrastructure bounces</a>.`;
+			return [`${count} unread infrastructure bounce${count > 1 ? 's' : ''} found.`];
 		}
 
 		if (checkKey === 'dns_server_pointed') {
 			const dnsData = data as HealthCheckData['dns_server_pointed'];
-			return `Your instance domain's DNS is not pointed correctly to the in-built DNS server. Error: ${dnsData.error}`;
+			return [
+				`Your instance domain's DNS is not pointed correctly to the in-built DNS server. Error: ${dnsData.error}`
+			];
 		}
 
 		if (checkKey === 'nat_private_ips') {
@@ -110,15 +115,13 @@
 			}
 
 			if (natData.stale_servers.length > 0) {
-				messages.push(
-					`NAT not checked in the last hour: ${natData.stale_servers.join(', ')}.`
-				);
+				messages.push(`NAT not checked in the last hour: ${natData.stale_servers.join(', ')}.`);
 			}
 
-			return messages.join('<br />');
+			return messages;
 		}
 
-		return JSON.stringify(data);
+		return [JSON.stringify(data)];
 	}
 </script>
 
@@ -134,7 +137,12 @@
 			{#if !result.passed && result.data}
 				<div class="failure-callout">
 					<Callout type="danger">
-						{@html renderFailureData(result.data)}
+						{#each renderFailureData(result.data) as line, i}
+							{#if i > 0}<br />{/if}{line}
+						{/each}
+						{#if checkKey === 'no_unread_infrastructure_bounces'}
+							<a href="/sudo/debug/infrastructure-bounces">View infrastructure bounces</a>.
+						{/if}
 					</Callout>
 				</div>
 			{/if}

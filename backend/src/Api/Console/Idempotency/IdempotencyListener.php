@@ -31,7 +31,7 @@ class IdempotencyListener
     {
         $request = $event->getRequest();
 
-        $endpoint = $request->getPathInfo();
+        $endpoint = rawurldecode($request->getPathInfo());
         if (!str_starts_with($endpoint, '/api/console')) return;
         if ($event->isMainRequest() === false) return;
 
@@ -96,7 +96,7 @@ class IdempotencyListener
             return;
         }
 
-        $endpoint = $request->getPathInfo();
+        $endpoint = rawurldecode($request->getPathInfo());
         $consoleAuthResults = $request->attributes->get(ConsoleApiAuthorizationListenerAbstract::ATTRIBUTE_KEY);
         assert($consoleAuthResults instanceof ConsoleAuthResults);
         $project = $consoleAuthResults->getResource();

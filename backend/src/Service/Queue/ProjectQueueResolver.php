@@ -9,7 +9,7 @@ use App\Service\Project\ProjectService;
 use App\Service\Queue\Event\ProjectQueueSelectingEvent;
 use App\Service\Queue\Exception\NoQueuesFoundException;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
 class ProjectQueueResolver
 {

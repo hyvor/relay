@@ -65,7 +65,7 @@ class ServerTaskMessageHandlerTest extends KernelTestCase
         $logger = $this->getTestLogger();
 
         $mockProcessFactory = $this->createMock(ProcessFactory::class);
-        $mockProcessFactory->method('create')
+        $mockProcessFactory->expects($this->once())->method('create')
             ->with(['supervisorctl', 'restart', 'frankenphp'])
             ->willReturn(new Process(['pwd']));
         $this->container->set(ProcessFactory::class, $mockProcessFactory);

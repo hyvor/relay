@@ -13,7 +13,7 @@ use Hyvor\Internal\Bundle\Entity\SudoUser;
 use Hyvor\Internal\Sudo\SudoUserService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\TestWith;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use Hyvor\Internal\Sudo\Event\SudoAddedEvent;
 use Hyvor\Internal\Sudo\Event\SudoRemovedEvent;
 

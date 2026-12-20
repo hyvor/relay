@@ -6,7 +6,7 @@ use App\Service\Cloud\ResourceLimitListener;
 use App\Service\Domain\DomainService;
 use App\Service\Domain\Event\DomainCreatingEvent;
 use App\Service\Project\Event\ProjectCreatingEvent;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 use App\Service\Domain\Exception\DomainCreationNotAllowedException;
 use App\Service\Project\Exception\ProjectCreationNotAllowedException;
 use App\Service\Project\ProjectService;
