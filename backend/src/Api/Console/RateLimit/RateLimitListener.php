@@ -32,7 +32,7 @@ class RateLimitListener
 
     private function isConsoleApiRequest(Request $request): bool
     {
-        return str_starts_with($request->getPathInfo(), '/api/console');
+        return str_starts_with(rawurldecode($request->getPathInfo()), '/api/console');
     }
 
     private function getRateLimiter(Request $request): LimiterInterface
@@ -61,7 +61,7 @@ class RateLimitListener
         assert($project instanceof Project);
 
         // special limit for the POST /sends endpoint
-        if ($request->getMethod() === 'POST' && $request->getPathInfo() === '/api/console/sends') {
+        if ($request->getMethod() === 'POST' && rawurldecode($request->getPathInfo()) === '/api/console/sends') {
             return $this->rateLimiterProvider->rateLimiter(
                 $this->rateLimit->sends(),
                 'sends:project:' . $project->getId(),
