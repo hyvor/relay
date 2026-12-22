@@ -474,6 +474,14 @@ class SendEmailTest extends WebTestCase
             $this->assertEmpty($recipient->getName());
         }
 
+        $this->assertEquals(
+            [
+                'X-Custom-Header' => 'Custom Value',
+                'Reply-To' => 'no-reply@hyvor.com',
+            ],
+            $send->getHeaders()
+        );
+
         $this->assertArrayHasKey('x-custom-header', $storedContent->headers);
         $this->assertSame(['Custom Value'], $storedContent->headers['x-custom-header']);
         $this->assertArrayHasKey('reply-to', $storedContent->headers);

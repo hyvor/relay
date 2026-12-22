@@ -59,6 +59,12 @@ class Send
     #[ORM\Column(type: "text", nullable: true)]
     private ?string $subject = null;
 
+    /**
+     * @var array<string, string>
+     */
+    #[ORM\Column(type: "json")]
+    private array $headers = [];
+
     #[ORM\Column(type: "text")]
     private string $message_id;
 
@@ -231,6 +237,23 @@ class Send
         return $this;
     }
 
+    /**
+     * @return array<string, string>
+     */
+    public function getHeaders(): array
+    {
+        return $this->headers;
+    }
+
+    /**
+     * @param array<string, string> $headers
+     */
+    public function setHeaders(array $headers): static
+    {
+        $this->headers = $headers;
+        return $this;
+    }
+
     public function getMessageId(): string
     {
         return $this->message_id;
@@ -269,5 +292,4 @@ class Send
         }
         return $this;
     }
-
 }

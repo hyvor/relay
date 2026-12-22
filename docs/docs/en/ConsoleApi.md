@@ -709,6 +709,7 @@ Endpoints:
 	from_address: string;
 	from_name: string | null;
 	subject: string | null;
+	headers: Record<string, string>; // custom headers only
 	size_bytes: number;
     queued: boolean;
     send_after: number;

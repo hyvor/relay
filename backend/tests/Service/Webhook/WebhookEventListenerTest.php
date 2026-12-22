@@ -93,6 +93,8 @@ class WebhookEventListenerTest extends KernelTestCase
 
     private const string WEBHOOK_URL = 'https://webhook.com/webhook';
 
+    private const array SEND_HEADERS = ['X-Custom-ID' => '123'];
+
     private function createWebhook(Project $project, WebhooksEventEnum $event): Webhook
     {
         return WebhookFactory::createOne([
@@ -146,7 +148,7 @@ class WebhookEventListenerTest extends KernelTestCase
         $project = ProjectFactory::createOne();
         $this->createWebhook($project, $webhookEvent);
 
-        $send = SendFactory::createOne(['project' => $project]);
+        $send = SendFactory::createOne(['project' => $project, 'headers' => self::SEND_HEADERS]);
 
         $recipient = SendRecipientFactory::createOne([
             'send' => $send,
@@ -178,6 +180,7 @@ class WebhookEventListenerTest extends KernelTestCase
             function (array $payload) use ($send, $recipient, $attempt) {
                 $this->assertIsArray($payload['send']);
                 $this->assertSame($send->getId(), $payload['send']['id']);
+                $this->assertSame(self::SEND_HEADERS, $payload['send']['headers']);
 
                 $this->assertIsArray($payload['recipient']);
                 $this->assertSame($recipient->getId(), $payload['recipient']['id']);
@@ -192,7 +195,7 @@ class WebhookEventListenerTest extends KernelTestCase
     public function test_creates_delivery_for_send_recipient_bounced_event(): void
     {
         $project = ProjectFactory::createOne();
-        $send = SendFactory::createOne(['project' => $project]);
+        $send = SendFactory::createOne(['project' => $project, 'headers' => self::SEND_HEADERS]);
         $sendRecipient = SendRecipientFactory::createOne(['send' => $send]);
         $this->createWebhook($project, WebhooksEventEnum::SEND_RECIPIENT_BOUNCED);
         $bounce = new BounceDto('Test bounce', '5.1.1');
@@ -204,6 +207,7 @@ class WebhookEventListenerTest extends KernelTestCase
             function (array $payload) use ($send, $sendRecipient) {
                 $this->assertIsArray($payload['send']);
                 $this->assertSame($send->getId(), $payload['send']['id']);
+                $this->assertSame(self::SEND_HEADERS, $payload['send']['headers']);
 
                 $this->assertIsArray($payload['recipient']);
                 $this->assertSame($sendRecipient->getId(), $payload['recipient']['id']);
@@ -218,7 +222,7 @@ class WebhookEventListenerTest extends KernelTestCase
     public function test_creates_delivery_for_send_recipient_complained_event(): void
     {
         $project = ProjectFactory::createOne();
-        $send = SendFactory::createOne(['project' => $project]);
+        $send = SendFactory::createOne(['project' => $project, 'headers' => self::SEND_HEADERS]);
         $sendRecipient = SendRecipientFactory::createOne(['send' => $send]);
         $this->createWebhook($project, WebhooksEventEnum::SEND_RECIPIENT_COMPLAINED);
         $complaint = new ComplaintDto('Test complaint', 'spam');
@@ -230,6 +234,7 @@ class WebhookEventListenerTest extends KernelTestCase
             function (array $payload) use ($send, $sendRecipient) {
                 $this->assertIsArray($payload['send']);
                 $this->assertSame($send->getId(), $payload['send']['id']);
+                $this->assertSame(self::SEND_HEADERS, $payload['send']['headers']);
 
                 $this->assertIsArray($payload['recipient']);
                 $this->assertSame($sendRecipient->getId(), $payload['recipient']['id']);
@@ -244,7 +249,7 @@ class WebhookEventListenerTest extends KernelTestCase
     public function test_creates_delivery_for_suppressed_send_recipients(): void
     {
         $project = ProjectFactory::createOne();
-        $send = SendFactory::createOne(['project' => $project]);
+        $send = SendFactory::createOne(['project' => $project, 'headers' => self::SEND_HEADERS]);
         $sendRecipient = SendRecipientFactory::createOne(['send' => $send]);
         $this->createWebhook($project, WebhooksEventEnum::SEND_RECIPIENT_SUPPRESSED);
         $suppression = SuppressionFactory::createOne(['project' => $project, 'email' => 'supun@hyvor.com']);
@@ -256,6 +261,7 @@ class WebhookEventListenerTest extends KernelTestCase
             function (array $payload) use ($send, $sendRecipient) {
                 $this->assertIsArray($payload['send']);
                 $this->assertSame($send->getId(), $payload['send']['id']);
+                $this->assertSame(self::SEND_HEADERS, $payload['send']['headers']);
 
                 $this->assertIsArray($payload['recipient']);
                 $this->assertSame($sendRecipient->getId(), $payload['recipient']['id']);
