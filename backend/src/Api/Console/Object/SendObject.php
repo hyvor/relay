@@ -16,6 +16,8 @@ class SendObject
     public string $from_address;
     public ?string $from_name;
     public ?string $subject;
+    /** @var array<string, string> custom headers set when creating the send */
+    public array $headers;
     public int $size_bytes;
     public bool $queued;
     public int $send_after;
@@ -54,6 +56,7 @@ class SendObject
         $this->from_address = $send->getFromAddress();
         $this->from_name = $send->getFromName();
         $this->subject = $send->getSubject();
+        $this->headers = $send->getHeaders();
         $this->size_bytes = $send->getSizeBytes();
         $this->queued = $send->getQueued();
         $this->send_after = $send->getSendAfter()->getTimestamp();

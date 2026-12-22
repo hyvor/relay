@@ -167,6 +167,7 @@ class SendService
         $send->setFromAddress($from->getAddress());
         $send->setFromName($from->getName());
         $send->setSubject($subject);
+        $send->setHeaders($customHeaders);
         $send->setMessageId($messageId);
         $send->setSizeBytes(strlen($rawEmail));
 
